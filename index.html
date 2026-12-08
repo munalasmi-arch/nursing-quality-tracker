@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nursing Quality Committee — Data Collection & Unit Performance System</title>
+  <style>
+    :root {
+      --navy-950: #0f2342;
+      --navy-900: #1b365d;
+      --navy-800: #244675;
+      --teal-700: #2b5b6c;
+      --teal-600: #357085;
+      --teal-50: #eff6f8;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --red-600: #dc2626;
+      --red-700: #b91c1c;
+      --red-50: #fef2f2;
+      --red-200: #fecaca;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-50: #f0fdf4;
+      --green-200: #bbf7d0;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --blue-200: #bfdbfe;
+      --purple-700: #6d28d9;
+      --purple-50: #f5f3ff;
+      --purple-200: #ddd6fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Layout Shell */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      z-index: 40;
+    }
+    .sidebar-brand {
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: #93c5fd; margin-top: 2px; }
+
+    .storage-pill {
+      margin: 12px 16px 4px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    .nav-list { padding: 10px 12px; flex: 1; overflow-y: auto; }
+    .nav-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      padding: 10px 12px 6px;
+      font-weight: 700;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      margin-bottom: 3px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+    .nav-btn.active {
+      background: var(--teal-700);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .nav-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .nav-btn.active .nav-count { background: rgba(255, 255, 255, 0.25); }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* Main Content Area */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mobile-menu-btn {
+      display: none;
+      padding: 8px 11px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .role-switcher-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-300);
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+    .role-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .role-full { background: var(--navy-900); color: #fff; }
+    .role-member { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200); }
+    .role-champion { background: var(--teal-50); color: var(--teal-700); border: 1px solid #99f6e4; }
+    .role-leave { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
+    .role-viewer { background: var(--purple-50); color: var(--purple-700); border: 1px solid var(--purple-200); }
+
+    select.control, input.control, textarea.control {
+      padding: 7px 11px;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--slate-800);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    select.control:focus, input.control:focus, textarea.control:focus {
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(43, 91, 108, 0.12);
+    }
+    .role-select {
+      border: none !important;
+      background: transparent !important;
+      font-weight: 700;
+      color: var(--navy-900);
+      padding: 4px 6px !important;
+      cursor: pointer;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--navy-900); color: var(--white); }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-800); }
+    .btn-teal { background: var(--teal-700); color: var(--white); }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-600); }
+    .btn-outline { background: var(--white); border-color: var(--slate-300); color: var(--slate-700); }
+    .btn-outline:hover:not(:disabled) { background: var(--slate-50); border-color: var(--slate-400); }
+    .btn-danger { background: var(--red-50); border-color: var(--red-200); color: var(--red-700); }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-amber { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-700); }
+    .btn-amber:hover:not(:disabled) { background: #fef3c7; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Content Container */
+    .content-wrap { padding: 22px 24px 48px; max-width: 1580px; width: 100%; margin: 0 auto; }
+
+    /* Role Access Banner */
+    .scope-banner {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--navy-900);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .scope-banner.champion-mode { border-left-color: var(--teal-600); background: #f4fbfb; }
+    .scope-banner.leave-mode { border-left-color: var(--amber-600); background: #fffdf7; }
+    .scope-banner.viewer-mode { border-left-color: var(--purple-700); background: #faf8ff; }
+
+    /* Welcome / Empty Banner */
+    .welcome-card {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--teal-700) 100%);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-500); }
+    .kpi-val-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--slate-900); }
+    .kpi-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--slate-50);
+    }
+    .panel-title { font-size: 15.5px; font-weight: 700; color: var(--navy-900); }
+    .panel-sub { font-size: 12px; color: var(--slate-500); margin-top: 2px; }
+    .panel-body { padding: 18px 20px; }
+
+    /* Dashboard Split Grid */
+    .dash-split {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 1024px) {
+      .dash-split { grid-template-columns: 1fr; }
+    }
+
+    /* Bar Chart Rows */
+    .bar-row { margin-bottom: 11px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { width: 100%; height: 10px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      background: var(--navy-900);
+      color: var(--white);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--navy-950);
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) { background: var(--slate-50); }
+    tbody tr:hover { background: #f0f7ff; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-red { background: var(--red-50); color: var(--red-700); border: 1px solid var(--red-200); }
+    .b-amber { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
+    .b-green { background: var(--green-50); color: var(--green-700); border: 1px solid var(--green-200); }
+    .b-blue { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200); }
+    .b-purple { background: var(--purple-50); color: var(--purple-700); border: 1px solid var(--purple-200); }
+    .b-gray { background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--slate-300); }
+
+    /* Governance Cards */
+    .gov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .gov-card {
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      background: var(--slate-50);
+    }
+    .unit-chip {
+      display: inline-block;
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-200);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin: 2px 3px 2px 0;
+    }
+    .champ-chip {
+      display: inline-block;
+      background: var(--teal-50);
+      color: var(--teal-700);
+      border: 1px solid #99f6e4;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px;
+      background: var(--navy-900);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body { padding: 20px; overflow-y: auto; }
+    .modal-foot {
+      padding: 14px 20px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--slate-700); }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--navy-950);
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .content-wrap { padding: 0; }
+      .panel { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-badge">NQ</div>
+      <div>
+        <div class="brand-title">NURSING QUALITY</div>
+        <div class="brand-sub">Committee TOR Tracking System</div>
+      </div>
+    </div>
+
+    <div class="storage-pill">
+      <span><span class="dot-live"></span><span id="syncStatusLabel">Auto-Saved Locally</span></span>
+      <strong id="sidebarUnitCount">0/60 Units</strong>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <!-- Populated dynamically -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong>Governance Structure:</strong><br/>
+      3 Full-Access • 30 Members (≤10 Units) • Unit Champions • 10 View-Only
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+
+        <div class="role-switcher-box" title="Switch Active User Role">
+          <span class="role-badge role-full" id="activeRoleBadge">CHAIRPERSON</span>
+          <select id="userSwitcher" class="control role-select" onchange="handleUserSwitch(this.value)"></select>
+        </div>
+
+        <select id="unitFilter" class="control" onchange="onFilterChange()" aria-label="Filter by Unit">
+          <option value="ALL">All Accessible Units</option>
+        </select>
+
+        <select id="monthFilter" class="control" onchange="onFilterChange()" aria-label="Filter by Month">
+          <option value="ALL">All Months</option>
+        </select>
+
+        <input type="text" id="searchInput" class="control" placeholder="Search titles, IDs, champions..." oninput="onFilterChange()" style="min-width: 190px;" />
+
+        <button id="openOnlyBtn" class="btn btn-outline btn-sm" onclick="toggleOpenOnly()">Filter: Open / Overdue</button>
+        <button id="resetFilterBtn" class="btn btn-amber btn-sm" onclick="resetFilters()" style="display:none;">Reset Filters</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
+        <button class="btn btn-teal btn-sm" onclick="exportBackupJSON()">Backup JSON</button>
+        <button class="btn btn-outline btn-sm" onclick="triggerImportJSON()">Import / Merge</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+        <input type="file" id="jsonFileInput" accept=".json" style="display:none;" onchange="handleImportJSON(event)" />
+      </div>
+    </header>
+
+    <!-- CONTENT WORKSPACE -->
+    <main class="content-wrap">
+      <div id="roleScopeBanner"></div>
+      <div id="mainContent"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ADD / EDIT RECORD MODAL -->
+<div class="modal-backdrop" id="recordModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="font-size:15px; font-weight:700;">Add Record</h3>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15); color:#fff;" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modalSaveBtn" onclick="saveRecordForm()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN VERIFICATION MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal-box" style="max-width: 400px;">
+    <div class="modal-head">
+      <h3 style="font-size:15px; font-weight:700;">PIN Authentication Required</h3>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15); color:#fff;" onclick="cancelPinSwitch()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="pinPromptText" style="font-size:13px; color:var(--slate-600); margin-bottom:12px;"></p>
+      <div class="form-group">
+        <label>Enter Access PIN</label>
+        <input type="password" id="pinInput" class="control" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPinSwitch()" />
+      </div>
+      <p id="pinErrorText" style="color:var(--red-600); font-size:12px; margin-top:6px; display:none;">Incorrect PIN. Please try again.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="cancelPinSwitch()">Cancel</button>
+      <button class="btn btn-primary" onclick="verifyPinSwitch()">Unlock Access</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle" style="font-size:15px; font-weight:700;">Confirm Action</h3>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15); color:#fff;" onclick="closeConfirmModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:13.5px; color:var(--slate-700);"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmProceedBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastBox"></div>
+
+<!-- OPTIONAL FIREBASE CLOUD SYNC BRIDGE (Works seamlessly when hosted with Firebase config, gracefully falls back offline) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  (async function initCloudSync() {
+    try {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+      const firebaseConfig = JSON.parse(__firebase_config);
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'nursing-quality-tor';
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+      if (!auth.currentUser) return;
+
+      const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'committee_state', 'master_v3');
+      let isApplyingRemote = false;
+
+      window.pushCurrentStateToCloud = async function() {
+        if (isApplyingRemote || !auth.currentUser) return;
+        try {
+          await setDoc(stateDocRef, {
+            payload: JSON.stringify(window.appState),
+            updatedAt: new Date().toISOString()
+          });
+          const lbl = document.getElementById('syncStatusLabel');
+          if (lbl) lbl.textContent = 'Cloud & Local Synced';
+        } catch (err) {
+          console.warn('Cloud push skipped:', err);
+        }
+      };
+
+      onSnapshot(stateDocRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data && data.payload) {
+          try {
+            const remoteState = JSON.parse(data.payload);
+            isApplyingRemote = true;
+            window.applyExternalState(remoteState);
+            isApplyingRemote = false;
+            const lbl = document.getElementById('syncStatusLabel');
+            if (lbl) lbl.textContent = 'Cloud & Local Synced';
+          } catch (e) {
+            isApplyingRemote = false;
+          }
+        }
+      }, (err) => {
+        console.warn('Snapshot listener error:', err);
+      });
+    } catch (e) {
+      console.info('Running in standalone local/browser persistence mode.');
+    }
+  })();
+</script>
+
+<script>
+  /* ============================================================================
+     1. CONSTANTS, HOSPITAL UNITS (UP TO 60) & GOVERNANCE SCHEMA
+     - 3 Full-Access Roles: Chairperson, Deputy Chairperson, Technical Support
+     - 30 Committee Members: Up to 10 assigned units/clinics each (supervisors)
+     - Unit Champions: Assigned per hospital unit/clinic to enter & edit unit data
+       under the supervision of the assigned Committee Member
+     - 10 View-Only Observers: Read-only access across all hospital units
+     - Leave Delegations: Temporary replacement access with start & end dates
+     ============================================================================ */
+  const STORAGE_KEY = 'nq_committee_tor_tracker_v3';
+  const MAX_HOSPITAL_UNITS = 60;
+  const MAX_COMMITTEE_MEMBERS = 30;
+  const MAX_UNITS_PER_MEMBER = 10;
+  const MAX_VIEW_ONLY_MEMBERS = 10;
+
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const DEFAULT_UNITS = [
+    'G.ICU / ICU', 'CCU', 'NICU', 'PICU', 'EMD', 'DAYCARE', 'BURN WARD',
+    'WD13', 'WD14', 'WD21', 'WD23', 'WD30', 'WD32', 'WD43', 'WD44',
+    'VIP', 'Operating Room', 'Recovery / PACU', 'Maternity', 'Labor & Delivery',
+    'Pediatric Ward', 'Dialysis Unit', 'Endoscopy Unit', 'Oncology / Chemo',
+    'Cath Lab', 'Stroke / Neuro Unit',
+    'OPD - General Clinic', 'OPD - Medical Clinic', 'OPD - Surgical Clinic',
+    'OPD - Pediatric Clinic', 'OPD - OB/GYN Clinic', 'OPD - Cardiology Clinic',
+    'OPD - Orthopedic Clinic', 'OPD - ENT Clinic', 'OPD - Ophthalmology Clinic',
+    'OPD - Dermatology Clinic', 'OPD - Dental Clinic', 'OPD - Endocrine / Diabetes Clinic'
+  ];
+
+  const TABS = [
+    { id: 'dashboard', label: 'Executive Dashboard', section: 'OVERVIEW' },
+    { id: 'policies', label: '1. Policies & Procedures', section: 'TOR DATA MODULES' },
+    { id: 'kpis', label: '2. KPI & QI Performance', section: 'TOR DATA MODULES' },
+    { id: 'qips', label: '3. QIP & Follow-Up', section: 'TOR DATA MODULES' },
+    { id: 'risk_assessments', label: '4. 5×5 Risk Assessment', section: 'TOR DATA MODULES' },
+    { id: 'risk_register', label: '5. Risk Register', section: 'TOR DATA MODULES' },
+    { id: 'patient_safety', label: '6. Patient Safety', section: 'TOR DATA MODULES' },
+    { id: 'feedback', label: '7. Feedback Mechanisms', section: 'TOR DATA MODULES' },
+    { id: 'compliance', label: '8. Compliance Rounds', section: 'TOR DATA MODULES' },
+    { id: 'strategic_plan', label: '9. Strategic Plan Pillars', section: 'TOR DATA MODULES' },
+    { id: 'governance', label: 'Governance, Champions & Leave', section: 'ADMINISTRATION' }
+  ];
+
+  function buildDefaultMembers() {
+    const arr = [];
+    for (let i = 1; i <= MAX_COMMITTEE_MEMBERS; i++) {
+      const pad = String(i).padStart(2, '0');
+      arr.push({
+        id: `MEM-${pad}`,
+        slotLabel: `Member ${pad}`,
+        name: '',
+        title: i >= 29 ? 'Clinic Nursing Quality Supervisor' : 'Committee Member',
+        staffId: '',
+        pin: '',
+        units: []
+      });
+    }
+    return arr;
+  }
+
+  function buildDefaultViewOnlyMembers() {
+    const arr = [];
+    for (let i = 1; i <= MAX_VIEW_ONLY_MEMBERS; i++) {
+      const pad = String(i).padStart(2, '0');
+      arr.push({
+        id: `VIEW-${pad}`,
+        slotLabel: `Observer ${pad}`,
+        name: '',
+        title: 'View-Only Stakeholder',
+        staffId: '',
+        pin: '',
+        enabled: true
+      });
+    }
+    return arr;
+  }
+
+  function createEmptyState() {
+    return {
+      units: [...DEFAULT_UNITS],
+      leadership: [
+        { id: 'LEAD-CHAIR', role: 'Chairperson', name: '', title: 'Nursing Quality Committee Chairperson', staffId: '', pin: '' },
+        { id: 'LEAD-DEPUTY', role: 'Deputy Chairperson', name: '', title: 'Deputy Chairperson, Nursing Quality', staffId: '', pin: '' },
+        { id: 'LEAD-TECH', role: 'Technical Support', name: '', title: 'Technical Support & System Adjustment', staffId: '', pin: '' }
+      ],
+      members: buildDefaultMembers(),
+      unitChampions: [], // { id, unit, name, title, staffId, pin, enabled }
+      viewOnlyMembers: buildDefaultViewOnlyMembers(),
+      leaveDelegations: [],
+      policies: [],
+      kpis: [],
+      qips: [],
+      risk_assessments: [],
+      risk_register: [],
+      patient_safety: [],
+      feedback: [],
+      compliance: [],
+      strategic_plan: []
+    };
+  }
+
+  let appState = createEmptyState();
+  window.appState = appState;
+
+  let activeTab = 'dashboard';
+  let activeUserId = 'LEAD-CHAIR';
+  let pendingSwitchUserId = null;
+  let filterUnit = 'ALL';
+  let filterMonth = 'ALL';
+  let filterSearch = '';
+  let filterOpenOnly = false;
+  let modalContext = null;
+
+  /* ============================================================================
+     2. MULTI-LAYER PERSISTENCE (LocalStorage + SessionStorage + Window.name + Cloud)
+     ============================================================================ */
+  function normalizeState(raw) {
+    const base = createEmptyState();
+    if (!raw || typeof raw !== 'object') return base;
+
+    if (Array.isArray(raw.units) && raw.units.length > 0) {
+      base.units = raw.units.slice(0, MAX_HOSPITAL_UNITS);
+    }
+
+    if (Array.isArray(raw.leadership) && raw.leadership.length === 3) {
+      base.leadership = raw.leadership.map((l, idx) => ({ ...base.leadership[idx], ...l }));
+    }
+
+    if (Array.isArray(raw.members)) {
+      for (let i = 0; i < MAX_COMMITTEE_MEMBERS; i++) {
+        if (raw.members[i]) {
+          base.members[i] = {
+            ...base.members[i],
+            ...raw.members[i],
+            units: Array.isArray(raw.members[i].units)
+              ? raw.members[i].units.filter(Boolean).slice(0, MAX_UNITS_PER_MEMBER)
+              : []
+          };
+        }
+      }
+    }
+
+    if (Array.isArray(raw.unitChampions)) {
+      base.unitChampions = raw.unitChampions.map(c => ({
+        id: c.id || uid('CHAMP'),
+        unit: c.unit || '',
+        name: c.name || '',
+        title: c.title || 'Unit Quality Champion',
+        staffId: c.staffId || '',
+        pin: c.pin || '',
+        enabled: c.enabled !== false
+      }));
+    }
+
+    if (Array.isArray(raw.viewOnlyMembers)) {
+      for (let i = 0; i < MAX_VIEW_ONLY_MEMBERS; i++) {
+        if (raw.viewOnlyMembers[i]) {
+          base.viewOnlyMembers[i] = { ...base.viewOnlyMembers[i], ...raw.viewOnlyMembers[i] };
+        }
+      }
+    }
+
+    const listKeys = [
+      'leaveDelegations', 'policies', 'kpis', 'qips',
+      'risk_assessments', 'risk_register', 'patient_safety',
+      'feedback', 'compliance', 'strategic_plan'
+    ];
+    listKeys.forEach(k => {
+      if (Array.isArray(raw[k])) base[k] = raw[k];
+    });
+
+    return base;
+  }
+
+  function loadState() {
+    let loaded = null;
+    try {
+      const s1 = localStorage.getItem(STORAGE_KEY);
+      if (s1) loaded = JSON.parse(s1);
+    } catch (e) {}
+
+    if (!loaded) {
+      try {
+        const s2 = sessionStorage.getItem(STORAGE_KEY);
+        if (s2) loaded = JSON.parse(s2);
+      } catch (e) {}
+    }
+
+    if (!loaded) {
+      try {
+        if (window.name && window.name.startsWith('NQ_STATE:')) {
+          loaded = JSON.parse(window.name.slice(9));
+        }
+      } catch (e) {}
+    }
+
+    appState = normalizeState(loaded);
+    window.appState = appState;
+  }
+
+  function saveState() {
+    window.appState = appState;
+    const serialized = JSON.stringify(appState);
+    try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+    try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+    try { window.name = 'NQ_STATE:' + serialized; } catch (e) {}
+
+    if (typeof window.pushCurrentStateToCloud === 'function') {
+      window.pushCurrentStateToCloud();
+    }
+  }
+
+  window.applyExternalState = function(remoteRaw) {
+    appState = normalizeState(remoteRaw);
+    window.appState = appState;
+    const serialized = JSON.stringify(appState);
+    try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+    try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+    populateUserSwitcher();
+    populateFilterDropdowns();
+    renderAll();
+  };
+
+  /* ============================================================================
+     3. ROLE-BASED ACCESS CONTROL (RBAC) & SUPERVISION HELPERS
+     - Full Access: Chairperson, Deputy Chairperson, Technical Support
+     - Committee Member: Can view & edit up to 10 assigned units/clinics, and
+       supervises the Unit Champions assigned to those units
+     - Unit Champion: Can add & edit records for their assigned unit/clinic
+       under the supervision of the assigned Committee Member
+     - Leave Replacement: Inherits the absent Member's units during active dates
+     - View-Only Observer: Read-only across all units
+     ============================================================================ */
+  function todayISO() {
+    const d = new Date();
+    const tz = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+  }
+
+  function getLeaveStatus(del) {
+    const today = todayISO();
+    if (del.revoked) return 'REVOKED';
+    if (del.endDate && today > del.endDate) return 'EXPIRED';
+    if (del.startDate && today < del.startDate) return 'SCHEDULED';
+    return 'ACTIVE';
+  }
+
+  function getSupervisingMembersForUnit(unitName) {
+    if (!unitName) return [];
+    return appState.members.filter(m => Array.isArray(m.units) && m.units.includes(unitName));
+  }
+
+  function getChampionForUnit(unitName) {
+    if (!unitName) return null;
+    return appState.unitChampions.find(c => c.unit === unitName && c.enabled !== false) || null;
+  }
+
+  function formatPersonName(person, fallback) {
+    return (person && person.name && person.name.trim()) ? person.name.trim() : fallback;
+  }
+
+  function getActiveUserContext() {
+    // 1. Leadership / Tech Support
+    const lead = appState.leadership.find(l => l.id === activeUserId);
+    if (lead) {
+      return {
+        id: lead.id,
+        type: 'FULL',
+        badgeText: lead.role.toUpperCase(),
+        badgeClass: 'role-full',
+        displayName: `${lead.role}: ${formatPersonName(lead, 'Unassigned')}`,
+        pin: lead.pin || '',
+        canEdit: true,
+        isFullAccess: true,
+        allowedUnits: [...appState.units]
+      };
+    }
+
+    // 2. Committee Member
+    const mem = appState.members.find(m => m.id === activeUserId);
+    if (mem) {
+      const mLabel = formatPersonName(mem, mem.slotLabel);
+      return {
+        id: mem.id,
+        type: 'MEMBER',
+        badgeText: 'COMMITTEE MEMBER',
+        badgeClass: 'role-member',
+        displayName: `${mem.slotLabel}: ${mLabel}`,
+        pin: mem.pin || '',
+        canEdit: true,
+        isFullAccess: false,
+        allowedUnits: [...(mem.units || [])]
+      };
+    }
+
+    // 3. Unit Champion
+    const champ = appState.unitChampions.find(c => c.id === activeUserId && c.enabled !== false);
+    if (champ) {
+      const supervisors = getSupervisingMembersForUnit(champ.unit);
+      const supText = supervisors.length
+        ? supervisors.map(s => formatPersonName(s, s.slotLabel)).join(', ')
+        : 'Committee Leadership';
+      return {
+        id: champ.id,
+        type: 'CHAMPION',
+        badgeText: 'UNIT CHAMPION',
+        badgeClass: 'role-champion',
+        displayName: `Champion (${champ.unit}): ${formatPersonName(champ, 'Unnamed Champion')}`,
+        pin: champ.pin || '',
+        canEdit: true,
+        isFullAccess: false,
+        allowedUnits: champ.unit ? [champ.unit] : [],
+        supervisorNames: supText
+      };
+    }
+
+    // 4. Active Leave Replacement
+    const del = appState.leaveDelegations.find(d => d.id === activeUserId && getLeaveStatus(d) === 'ACTIVE');
+    if (del) {
+      const origMem = appState.members.find(m => m.id === del.memberId);
+      const units = origMem ? [...(origMem.units || [])] : [];
+      return {
+        id: del.id,
+        type: 'LEAVE_REPLACEMENT',
+        badgeText: 'LEAVE REPLACEMENT',
+        badgeClass: 'role-leave',
+        displayName: `Replacement: ${del.replacementName} (Covering ${origMem ? formatPersonName(origMem, origMem.slotLabel) : del.memberId})`,
+        pin: del.pin || '',
+        canEdit: true,
+        isFullAccess: false,
+        allowedUnits: units,
+        leaveUntil: del.endDate
+      };
+    }
+
+    // 5. View-Only Observer
+    const viewer = appState.viewOnlyMembers.find(v => v.id === activeUserId && v.enabled !== false);
+    if (viewer) {
+      return {
+        id: viewer.id,
+        type: 'VIEW_ONLY',
+        badgeText: 'VIEW ONLY',
+        badgeClass: 'role-viewer',
+        displayName: `${viewer.slotLabel}: ${formatPersonName(viewer, 'Read-Only Observer')}`,
+        pin: viewer.pin || '',
+        canEdit: false,
+        isFullAccess: false,
+        allowedUnits: [...appState.units]
+      };
+    }
+
+    // Fallback to Chairperson
+    activeUserId = 'LEAD-CHAIR';
+    return getActiveUserContext();
+  }
+
+  function populateUserSwitcher() {
+    const sel = document.getElementById('userSwitcher');
+    if (!sel) return;
+
+    let html = `<optgroup label="Full-Access Leadership & Support (All Units)">`;
+    appState.leadership.forEach(l => {
+      const lock = l.pin ? ' 🔒' : '';
+      html += `<option value="${l.id}">${esc(l.role)}: ${esc(formatPersonName(l, 'Set Name in Governance'))}${lock}</option>`;
+    });
+    html += `</optgroup>`;
+
+    html += `<optgroup label="Committee Members / Supervisors (Up to 10 Units Each)">`;
+    appState.members.forEach(m => {
+      const lock = m.pin ? ' 🔒' : '';
+      const uCount = (m.units || []).length;
+      html += `<option value="${m.id}">${esc(m.slotLabel)}: ${esc(formatPersonName(m, 'Unassigned'))} (${uCount}/10 units)${lock}</option>`;
+    });
+    html += `</optgroup>`;
+
+    const activeChampions = appState.unitChampions.filter(c => c.enabled !== false && c.unit);
+    if (activeChampions.length > 0) {
+      html += `<optgroup label="Unit Champions (Unit Data Entry Under Member Supervision)">`;
+      activeChampions.forEach(c => {
+        const lock = c.pin ? ' 🔒' : '';
+        html += `<option value="${c.id}">Champion [${esc(c.unit)}]: ${esc(formatPersonName(c, 'Unnamed'))}${lock}</option>`;
+      });
+      html += `</optgroup>`;
+    }
+
+    const activeLeaves = appState.leaveDelegations.filter(d => getLeaveStatus(d) === 'ACTIVE');
+    if (activeLeaves.length > 0) {
+      html += `<optgroup label="Temporary Leave Replacements (Active)">`;
+      activeLeaves.forEach(d => {
+        const orig = appState.members.find(m => m.id === d.memberId);
+        const lock = d.pin ? ' 🔒' : '';
+        html += `<option value="${d.id}">Temp Replacement: ${esc(d.replacementName)} (for ${esc(orig ? formatPersonName(orig, orig.slotLabel) : d.memberId)})${lock}</option>`;
+      });
+      html += `</optgroup>`;
+    }
+
+    const enabledViewers = appState.viewOnlyMembers.filter(v => v.enabled !== false);
+    if (enabledViewers.length > 0) {
+      html += `<optgroup label="View-Only Observers (Read-Only Access)">`;
+      enabledViewers.forEach(v => {
+        const lock = v.pin ? ' 🔒' : '';
+        html += `<option value="${v.id}">${esc(v.slotLabel)}: ${esc(formatPersonName(v, 'Observer'))} (View Only)${lock}</option>`;
+      });
+      html += `</optgroup>`;
+    }
+
+    sel.innerHTML = html;
+    sel.value = activeUserId;
+    if (!sel.value) {
+      activeUserId = 'LEAD-CHAIR';
+      sel.value = activeUserId;
+    }
+
+    const ctx = getActiveUserContext();
+    const badge = document.getElementById('activeRoleBadge');
+    if (badge) {
+      badge.textContent = ctx.badgeText;
+      badge.className = `role-badge ${ctx.badgeClass}`;
+    }
+  }
+
+  function findAccountPin(targetId) {
+    const l = appState.leadership.find(x => x.id === targetId);
+    if (l) return l.pin || '';
+    const m = appState.members.find(x => x.id === targetId);
+    if (m) return m.pin || '';
+    const c = appState.unitChampions.find(x => x.id === targetId);
+    if (c) return c.pin || '';
+    const d = appState.leaveDelegations.find(x => x.id === targetId);
+    if (d) return d.pin || '';
+    const v = appState.viewOnlyMembers.find(x => x.id === targetId);
+    if (v) return v.pin || '';
+    return '';
+  }
+
+  function handleUserSwitch(newUserId) {
+    const reqPin = findAccountPin(newUserId);
+    if (reqPin) {
+      pendingSwitchUserId = newUserId;
+      document.getElementById('pinPromptText').textContent = 'This role is protected with an access PIN. Please enter the PIN to switch user.';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinErrorText').style.display = 'none';
+      document.getElementById('pinModal').classList.add('open');
+      setTimeout(() => document.getElementById('pinInput').focus(), 60);
+      return;
+    }
+    completeUserSwitch(newUserId);
+  }
+
+  function verifyPinSwitch() {
+    if (!pendingSwitchUserId) return;
+    const entered = document.getElementById('pinInput').value.trim();
+    const actual = findAccountPin(pendingSwitchUserId);
+    if (entered === actual) {
+      const target = pendingSwitchUserId;
+      pendingSwitchUserId = null;
+      document.getElementById('pinModal').classList.remove('open');
+      completeUserSwitch(target);
+    } else {
+      document.getElementById('pinErrorText').style.display = 'block';
+    }
+  }
+
+  function cancelPinSwitch() {
+    pendingSwitchUserId = null;
+    document.getElementById('pinModal').classList.remove('open');
+    document.getElementById('userSwitcher').value = activeUserId;
+  }
+
+  function completeUserSwitch(newUserId) {
+    activeUserId = newUserId;
+    filterUnit = 'ALL';
+    populateUserSwitcher();
+    populateFilterDropdowns();
+    renderAll();
+    showToast(`Switched active user to ${getActiveUserContext().displayName}`);
+  }
+
+  /* ============================================================================
+     4. COMPUTED METRICS & ALERT LOGIC
+     ============================================================================ */
+  function daysBetweenToday(dateStr) {
+    if (!dateStr) return null;
+    const target = new Date(dateStr + 'T00:00:00');
+    if (isNaN(target.getTime())) return null;
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((target - now) / (1000 * 60 * 60 * 24));
+  }
+
+  function computePolicyMetrics(p) {
+    const days = daysBetweenToday(p.validityDate);
+    let alert = 'VALID';
+    if (days !== null) {
+      if (days < 0) alert = 'EXPIRED';
+      else if (days <= 60) alert = 'DUE FOR UPDATE';
+    }
+    return { days, alert };
+  }
+
+  function computeKpiMetrics(k) {
+    const t = parseFloat(k.target);
+    const a = parseFloat(k.actual);
+    if (isNaN(t) || isNaN(a)) return { variance: null, met: 'Pending' };
+    const variance = +(a - t).toFixed(2);
+    const met = k.direction === 'Lower is Better'
+      ? (a <= t ? 'Met' : 'Not Met')
+      : (a >= t ? 'Met' : 'Not Met');
+    return { variance, met };
+  }
+
+  function computeQipDays(q) {
+    if (q.status === 'Completed') return 0;
+    return daysBetweenToday(q.targetDate);
+  }
+
+  function computeRiskAssessment(ra) {
+    const l = parseInt(ra.likelihood, 10) || 0;
+    const i = parseInt(ra.impact, 10) || 0;
+    const score = l * i;
+    let grade = 'Low';
+    if (score >= 15) grade = 'Extreme';
+    else if (score >= 10) grade = 'High';
+    else if (score >= 5) grade = 'Moderate';
+    return { score, grade };
+  }
+
+  function computeRiskRegisterAlert(rr) {
+    if (rr.status === 'Closed') return 'CLOSED';
+    const d = daysBetweenToday(rr.nextMonitoringDate);
+    if (d === null) return 'NO DATE';
+    if (d < 0) return 'OVERDUE REVIEW';
+    if (d <= 14) return 'DUE SOON';
+    return 'ON SCHEDULE';
+  }
+
+  function computeSafetyCompletion(ps) {
+    const fields = ['handHygiene', 'falls', 'documentation', 'medication', 'pressureInjury', 'idBand', 'other'];
+    let yes = 0, no = 0;
+    fields.forEach(f => {
+      if (ps[f] === 'Yes') yes++;
+      else if (ps[f] === 'No') no++;
+    });
+    const denom = yes + no;
+    const pct = denom > 0 ? Math.round((yes / denom) * 100) : 0;
+    return { pct, missingCount: no };
+  }
+
+  function computeComplianceRating(cm) {
+    const s = parseFloat(cm.score);
+    if (isNaN(s)) return 'Pending';
+    if (s >= 90) return 'Compliant (>=90%)';
+    if (s >= 75) return 'Needs Improvement';
+    return 'Non-Compliant (<75%)';
+  }
+
+  function computeStrategicAvg(sp) {
+    const vals = [sp.p1, sp.p2, sp.p3, sp.p4, sp.p5, sp.p6, sp.p7]
+      .map(v => parseFloat(v))
+      .filter(v => !isNaN(v));
+    if (!vals.length) return null;
+    return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+  }
+
+  function getUnitOpenActionCount(unitName) {
+    let count = 0;
+    appState.policies.forEach(p => {
+      if (p.unit === unitName) {
+        const m = computePolicyMetrics(p);
+        if (m.alert === 'EXPIRED' || m.alert === 'DUE FOR UPDATE' || p.followUpRequired === 'Yes') count++;
+      }
+    });
+    appState.kpis.forEach(k => {
+      if (k.unit === unitName && computeKpiMetrics(k).met === 'Not Met') count++;
+    });
+    appState.qips.forEach(q => {
+      if (q.unit === unitName && (q.status === 'In Progress' || q.status === 'Delayed / Overdue')) count++;
+    });
+    appState.risk_register.forEach(r => {
+      if (r.unit === unitName && (r.status === 'Open - Active' || r.status === 'Escalated')) count++;
+    });
+    appState.feedback.forEach(f => {
+      if (f.unit === unitName && f.type === 'Complaint' && f.resolved === 'No') count++;
+    });
+    return count;
+  }
+
+  /* ============================================================================
+     5. NAVIGATION, FILTERS & SCOPE BANNER
+     ============================================================================ */
+  function populateFilterDropdowns() {
+    const ctx = getActiveUserContext();
+    const uSel = document.getElementById('unitFilter');
+    const mSel = document.getElementById('monthFilter');
+    if (!uSel || !mSel) return;
+
+    const units = ctx.allowedUnits;
+    let uHtml = `<option value="ALL">All Accessible Units (${units.length})</option>`;
+    units.forEach(u => {
+      uHtml += `<option value="${esc(u)}">${esc(u)}</option>`;
+    });
+    uSel.innerHTML = uHtml;
+    if (filterUnit !== 'ALL' && !units.includes(filterUnit)) filterUnit = 'ALL';
+    uSel.value = filterUnit;
+
+    let mHtml = `<option value="ALL">All Months</option>`;
+    MONTHS.forEach(m => {
+      mHtml += `<option value="${m}">${m}</option>`;
+    });
+    mSel.innerHTML = mHtml;
+    mSel.value = filterMonth;
+
+    const unitPill = document.getElementById('sidebarUnitCount');
+    if (unitPill) unitPill.textContent = `${appState.units.length}/${MAX_HOSPITAL_UNITS} Units`;
+  }
+
+  function renderSidebar() {
+    const nav = document.getElementById('navList');
+    if (!nav) return;
+    const ctx = getActiveUserContext();
+
+    const countFor = (tabId) => {
+      if (tabId === 'dashboard' || tabId === 'governance') return null;
+      const list = appState[tabId] || [];
+      return list.filter(item => ctx.allowedUnits.includes(item.unit)).length;
+    };
+
+    let html = '';
+    let lastSection = '';
+    TABS.forEach(t => {
+      if (t.section !== lastSection) {
+        html += `<div class="nav-section-label">${t.section}</div>`;
+        lastSection = t.section;
+      }
+      const cnt = countFor(t.id);
+      const badgeHtml = cnt !== null
+        ? `<span class="nav-count">${cnt}</span>`
+        : (t.id === 'governance' ? `<span class="nav-count">${appState.unitChampions.length} Champ</span>` : '');
+      html += `
+        <button class="nav-btn ${activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          <span>${t.label}</span>
+          ${badgeHtml}
+        </button>`;
+    });
+    nav.innerHTML = html;
+  }
+
+  function switchTab(tabId) {
+    activeTab = tabId;
+    const sb = document.getElementById('sidebar');
+    if (sb) sb.classList.remove('open');
+    renderSidebar();
+    renderMainContent();
+  }
+
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    if (sb) sb.classList.toggle('open');
+  }
+
+  function onFilterChange() {
+    filterUnit = document.getElementById('unitFilter').value;
+    filterMonth = document.getElementById('monthFilter').value;
+    filterSearch = document.getElementById('searchInput').value.trim().toLowerCase();
+    updateFilterResetVisibility();
+    renderMainContent();
+  }
+
+  function toggleOpenOnly() {
+    filterOpenOnly = !filterOpenOnly;
+    const btn = document.getElementById('openOnlyBtn');
+    if (btn) {
+      btn.className = filterOpenOnly ? 'btn btn-danger btn-sm' : 'btn btn-outline btn-sm';
+      btn.textContent = filterOpenOnly ? 'Showing: Open / Overdue Only' : 'Filter: Open / Overdue';
+    }
+    updateFilterResetVisibility();
+    renderMainContent();
+  }
+
+  function resetFilters() {
+    filterUnit = 'ALL';
+    filterMonth = 'ALL';
+    filterSearch = '';
+    filterOpenOnly = false;
+    document.getElementById('unitFilter').value = 'ALL';
+    document.getElementById('monthFilter').value = 'ALL';
+    document.getElementById('searchInput').value = '';
+    const btn = document.getElementById('openOnlyBtn');
+    if (btn) {
+      btn.className = 'btn btn-outline btn-sm';
+      btn.textContent = 'Filter: Open / Overdue';
+    }
+    updateFilterResetVisibility();
+    renderMainContent();
+  }
+
+  function updateFilterResetVisibility() {
+    const hasFilter = filterUnit !== 'ALL' || filterMonth !== 'ALL' || filterSearch !== '' || filterOpenOnly;
+    const rBtn = document.getElementById('resetFilterBtn');
+    if (rBtn) rBtn.style.display = hasFilter ? 'inline-flex' : 'none';
+  }
+
+  function getFilteredList(tabId) {
+    const ctx = getActiveUserContext();
+    const raw = appState[tabId] || [];
+    return raw.filter(item => {
+      if (!ctx.allowedUnits.includes(item.unit)) return false;
+      if (filterUnit !== 'ALL' && item.unit !== filterUnit) return false;
+      if (filterMonth !== 'ALL' && item.month && item.month !== filterMonth) return false;
+
+      if (filterSearch) {
+        const champ = getChampionForUnit(item.unit);
+        const sups = getSupervisingMembersForUnit(item.unit).map(s => s.name).join(' ');
+        const hay = (JSON.stringify(item) + ' ' + (champ ? champ.name : '') + ' ' + sups).toLowerCase();
+        if (!hay.includes(filterSearch)) return false;
+      }
+
+      if (filterOpenOnly) {
+        if (tabId === 'policies') {
+          const m = computePolicyMetrics(item);
+          return m.alert === 'EXPIRED' || m.alert === 'DUE FOR UPDATE' || item.followUpRequired === 'Yes';
+        }
+        if (tabId === 'kpis') return computeKpiMetrics(item).met === 'Not Met' || item.actionPlanRequired === 'Yes';
+        if (tabId === 'qips') return item.status !== 'Completed';
+        if (tabId === 'risk_assessments') {
+          const g = computeRiskAssessment(item).grade;
+          return g === 'High' || g === 'Extreme';
+        }
+        if (tabId === 'risk_register') return item.status !== 'Closed';
+        if (tabId === 'patient_safety') return computeSafetyCompletion(item).missingCount > 0;
+        if (tabId === 'feedback') return item.resolved === 'No';
+        if (tabId === 'compliance') return parseFloat(item.score) < 90 || item.followUpRequired === 'Yes';
+        if (tabId === 'strategic_plan') {
+          const avg = computeStrategicAvg(item);
+          return avg !== null && avg < 85;
+        }
+      }
+      return true;
+    });
+  }
+
+  function renderRoleScopeBanner() {
+    const el = document.getElementById('roleScopeBanner');
+    if (!el) return;
+    const ctx = getActiveUserContext();
+
+    if (ctx.type === 'FULL') {
+      el.innerHTML = `
+        <div class="scope-banner">
+          <div>
+            <strong>${esc(ctx.displayName)}</strong> — Full Committee Governance Access (${appState.units.length}/${MAX_HOSPITAL_UNITS} Units, 30 Members ≤10 Units, Unit Champions & Leave Delegations)
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="switchTab('governance')">Manage Members, Champions & Units</button>
+          </div>
+        </div>`;
+    } else if (ctx.type === 'MEMBER') {
+      const unitsHtml = ctx.allowedUnits.length
+        ? ctx.allowedUnits.map(u => {
+            const ch = getChampionForUnit(u);
+            const chTag = ch ? ` (Champ: ${formatPersonName(ch, 'Set')})` : '';
+            return `<span class="unit-chip">${esc(u + chTag)}</span>`;
+          }).join('')
+        : `<span class="badge b-amber">No units assigned yet — ask Chairperson or Tech Support to assign up to 10 units</span>`;
+      el.innerHTML = `
+        <div class="scope-banner">
+          <div>
+            <strong>${esc(ctx.displayName)}</strong> — Supervising Member Access (${ctx.allowedUnits.length}/10 Assigned Units/Clinics):
+            <div style="margin-top:5px;">${unitsHtml}</div>
+          </div>
+        </div>`;
+    } else if (ctx.type === 'CHAMPION') {
+      el.innerHTML = `
+        <div class="scope-banner champion-mode">
+          <div>
+            <strong>${esc(ctx.displayName)}</strong> — Unit Champion Data Entry Mode for <strong>${esc(ctx.allowedUnits[0] || 'Unassigned Unit')}</strong>
+            <div style="font-size:12px; color:var(--slate-600); margin-top:3px;">
+              Supervising Committee Member(s): <strong>${esc(ctx.supervisorNames)}</strong> • You can add and edit records for your assigned unit.
+            </div>
+          </div>
+        </div>`;
+    } else if (ctx.type === 'LEAVE_REPLACEMENT') {
+      el.innerHTML = `
+        <div class="scope-banner leave-mode">
+          <div>
+            <strong>${esc(ctx.displayName)}</strong> — Temporary Coverage Access until <strong>${esc(ctx.leaveUntil || 'End of Leave')}</strong> (${ctx.allowedUnits.length} Covered Units)
+          </div>
+        </div>`;
+    } else if (ctx.type === 'VIEW_ONLY') {
+      el.innerHTML = `
+        <div class="scope-banner viewer-mode">
+          <div>
+            <strong>${esc(ctx.displayName)}</strong> — Read-Only Observer Access (Viewing all ${appState.units.length} units; editing & adding records is disabled)
+          </div>
+        </div>`;
+    }
+  }
+
+  /* ============================================================================
+     6. MAIN CONTENT RENDERER (DASHBOARD, 9 TOR MODULES, GOVERNANCE)
+     ============================================================================ */
+  function renderAll() {
+    renderSidebar();
+    renderRoleScopeBanner();
+    renderMainContent();
+  }
+
+  function renderMainContent() {
+    const container = document.getElementById('mainContent');
+    if (!container) return;
+
+    if (activeTab === 'dashboard') {
+      container.innerHTML = renderDashboardView();
+    } else if (activeTab === 'governance') {
+      container.innerHTML = renderGovernanceView();
+    } else {
+      container.innerHTML = renderModuleView(activeTab);
+    }
+  }
+
+  /* --- EXECUTIVE DASHBOARD --- */
+  function renderDashboardView() {
+    const ctx = getActiveUserContext();
+    const units = ctx.allowedUnits;
+
+    const polList = appState.policies.filter(p => units.includes(p.unit));
+    const kpiList = appState.kpis.filter(k => units.includes(k.unit));
+    const qipList = appState.qips.filter(q => units.includes(q.unit));
+    const rrList = appState.risk_register.filter(r => units.includes(r.unit));
+    const fbList = appState.feedback.filter(f => units.includes(f.unit));
+    const cmList = appState.compliance.filter(c => units.includes(c.unit));
+
+    const policiesDueExp = polList.filter(p => ['EXPIRED', 'DUE FOR UPDATE'].includes(computePolicyMetrics(p).alert)).length;
+    const policyFollowUps = polList.filter(p => p.followUpRequired === 'Yes').length;
+    const unmetKpis = kpiList.filter(k => computeKpiMetrics(k).met === 'Not Met').length;
+    const activeQips = qipList.filter(q => q.status === 'In Progress' || q.status === 'Delayed / Overdue').length;
+    const overdueQips = qipList.filter(q => q.status === 'Delayed / Overdue').length;
+    const openRisks = rrList.filter(r => r.status === 'Open - Active' || r.status === 'Escalated').length;
+    const openComplaints = fbList.filter(f => f.type === 'Complaint' && f.resolved === 'No').length;
+
+    const validScores = cmList.map(c => parseFloat(c.score)).filter(v => !isNaN(v));
+    const avgCompliance = validScores.length
+      ? (validScores.reduce((a, b) => a + b, 0) / validScores.length).toFixed(1) + '%'
+      : '—';
+
+    const hasAnyRecords = (polList.length + kpiList.length + qipList.length + rrList.length) > 0;
+
+    // Unit open item breakdown for chart
+    const unitBars = units.map(u => ({
+      unit: u,
+      open: getUnitOpenActionCount(u)
+    })).sort((a, b) => b.open - a.open);
+    const maxOpen = Math.max(3, ...unitBars.map(x => x.open));
+
+    let welcomeHtml = '';
+    if (!hasAnyRecords && ctx.canEdit) {
+      welcomeHtml = `
+        <div class="welcome-card">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">Nursing Quality Committee Tracking Workspace Ready</h2>
+            <p style="font-size:13px; color:#e2e8f0; margin-top:4px;">
+              Configure your 30 Committee Members (up to 10 units/clinics each), assign Unit Champions, or load sample TOR records to test workflows.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            ${ctx.isFullAccess ? `<button class="btn btn-outline" onclick="switchTab('governance')">Setup Members, Champions & Units</button>` : ''}
+            <button class="btn" style="background:#fff; color:var(--navy-900);" onclick="loadSampleTorRecords()">Load Sample TOR Records</button>
+          </div>
+        </div>`;
+    }
+
+    // Matrix rows
+    let matrixRowsHtml = '';
+    units.forEach(u => {
+      const uChamp = getChampionForUnit(u);
+      const uSups = getSupervisingMembersForUnit(u);
+      const champLabel = uChamp ? formatPersonName(uChamp, 'Assigned') : '—';
+      const supLabel = uSups.length ? uSups.map(s => formatPersonName(s, s.slotLabel)).join(', ') : '—';
+
+      const uPolDue = polList.filter(p => p.unit === u && ['EXPIRED', 'DUE FOR UPDATE'].includes(computePolicyMetrics(p).alert)).length;
+      const uPolFU = polList.filter(p => p.unit === u && p.followUpRequired === 'Yes').length;
+      const uKpiTotal = kpiList.filter(k => k.unit === u).length;
+      const uKpiMiss = kpiList.filter(k => k.unit === u && computeKpiMetrics(k).met === 'Not Met').length;
+      const uQipAct = qipList.filter(q => q.unit === u && (q.status === 'In Progress' || q.status === 'Delayed / Overdue')).length;
+      const uRiskOpen = rrList.filter(r => r.unit === u && (r.status === 'Open - Active' || r.status === 'Escalated')).length;
+      const uCompOpen = fbList.filter(f => f.unit === u && f.type === 'Complaint' && f.resolved === 'No').length;
+
+      const uCmScores = cmList.filter(c => c.unit === u).map(c => parseFloat(c.score)).filter(v => !isNaN(v));
+      const uCmAvg = uCmScores.length ? (uCmScores.reduce((a, b) => a + b, 0) / uCmScores.length).toFixed(1) + '%' : '—';
+
+      const totalOpen = getUnitOpenActionCount(u);
+      const totalBadge = totalOpen >= 3
+        ? `<span class="badge b-red">${totalOpen} Escalate</span>`
+        : totalOpen > 0
+          ? `<span class="badge b-amber">${totalOpen} Open</span>`
+          : `<span class="badge b-green">0 Clear</span>`;
+
+      matrixRowsHtml += `
+        <tr>
+          <td><strong>${esc(u)}</strong></td>
+          <td>${uChamp ? `<span class="champ-chip">${esc(champLabel)}</span>` : '<span style="color:var(--slate-400);">Unassigned</span>'}</td>
+          <td style="font-size:12px; color:var(--slate-600);">${esc(supLabel)}</td>
+          <td style="text-align:center;">${uPolDue}</td>
+          <td style="text-align:center;">${uPolFU}</td>
+          <td style="text-align:center;">${uKpiMiss} / ${uKpiTotal}</td>
+          <td style="text-align:center;">${uQipAct}</td>
+          <td style="text-align:center;">${uRiskOpen}</td>
+          <td style="text-align:center;">${uCompOpen}</td>
+          <td style="text-align:right; font-weight:700;">${uCmAvg}</td>
+          <td style="text-align:center;">${totalBadge}</td>
+        </tr>`;
+    });
+
+    return `
+      ${welcomeHtml}
+
+      <!-- 7 SUMMARY KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="switchTab('policies')">
+          <div class="kpi-label">1. Policies Due / Expired</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${policiesDueExp}</span>
+            <span class="kpi-tag b-red">&le;60d / Exp</span>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('policies')">
+          <div class="kpi-label">2. Open Policy Follow-Ups</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${policyFollowUps}</span>
+            <span class="kpi-tag b-amber">Action Req</span>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('kpis')">
+          <div class="kpi-label">3. Unmet KPIs / QIs</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${unmetKpis}</span>
+            <span class="kpi-tag b-red">Off Target</span>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('qips')">
+          <div class="kpi-label">4. Active / Overdue QIPs</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${activeQips}</span>
+            <span class="kpi-tag b-blue">${overdueQips} Overdue</span>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('risk_register')">
+          <div class="kpi-label">5. Open Risk Register</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${openRisks}</span>
+            <span class="kpi-tag b-amber">Active Risks</span>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('feedback')">
+          <div class="kpi-label">6. Unresolved Complaints</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${openComplaints}</span>
+            <span class="kpi-tag b-red">Open Tickets</span>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('compliance')">
+          <div class="kpi-label">7. Avg Compliance Score</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val">${avgCompliance}</span>
+            <span class="kpi-tag b-green">Target &ge;90%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS SPLIT -->
+      <div class="dash-split">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Open Action Items by Nursing Unit / Clinic</div>
+              <div class="panel-sub">Units with &ge;3 open governance items are flagged for committee escalation</div>
+            </div>
+            <span class="badge b-red">Threshold: &ge;3</span>
+          </div>
+          <div class="panel-body" style="max-height: 340px; overflow-y: auto;">
+            ${unitBars.length === 0 ? '<p style="color:var(--slate-500);">No units assigned to current user scope.</p>' : unitBars.map(b => {
+              const pct = Math.min(100, Math.round((b.open / maxOpen) * 100));
+              const color = b.open >= 3 ? 'var(--red-600)' : b.open > 0 ? 'var(--amber-600)' : 'var(--green-600)';
+              return `
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span>${esc(b.unit)}</span>
+                    <span style="color:${color};">${b.open} open item(s)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width:${Math.max(4, pct)}%; background:${color};"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Committee TOR Governance & Supervision Workflow</div>
+              <div class="panel-sub">Standard Operating Protocol for Champions, Members & Leadership</div>
+            </div>
+          </div>
+          <div class="panel-body" style="font-size:13px; color:var(--slate-700); display:flex; flex-direction:column; gap:10px;">
+            <div style="padding:10px; background:var(--teal-50); border-radius:8px; border-left:3px solid var(--teal-700);">
+              <strong>Step 1 — Unit Champion Data Entry (By 20th):</strong> Each unit/clinic Champion logs monthly policies, KPIs, safety audits, and incidents for their assigned unit.
+            </div>
+            <div style="padding:10px; background:var(--blue-50); border-radius:8px; border-left:3px solid var(--blue-600);">
+              <strong>Step 2 — Committee Member Supervision (By 25th):</strong> Supervising Committee Members (managing up to 10 units/clinics) review and verify entries submitted by their Unit Champions.
+            </div>
+            <div style="padding:10px; background:var(--amber-50); border-radius:8px; border-left:3px solid var(--amber-600);">
+              <strong>Step 3 — Leave Coverage Continuity:</strong> When a Member goes on leave, Leadership grants time-bound Temporary Replacement access so supervision continues uninterrupted.
+            </div>
+            <div style="padding:10px; background:var(--slate-50); border-radius:8px; border-left:3px solid var(--navy-900);">
+              <strong>Step 4 — Committee Meeting Review:</strong> Chairperson, Deputy Chair, and Tech Support review escalated units (&ge;3 open items) and export reports.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UNIT-BY-UNIT PERFORMANCE & SUPERVISION MATRIX -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Unit-by-Unit Quality, Champion & Supervision Matrix (${units.length} Units)</div>
+            <div class="panel-sub">Real-time roll-up showing each unit's assigned Champion, supervising Committee Member, and open TOR follow-ups</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Department / Unit / Clinic</th>
+                <th>Unit Champion</th>
+                <th>Supervising Member</th>
+                <th style="text-align:center;">Policies Due/Exp</th>
+                <th style="text-align:center;">Policy Follow-Ups</th>
+                <th style="text-align:center;">KPIs Not Met</th>
+                <th style="text-align:center;">Active QIPs</th>
+                <th style="text-align:center;">Open Risks</th>
+                <th style="text-align:center;">Open Complaints</th>
+                <th style="text-align:right;">Compliance Avg</th>
+                <th style="text-align:center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${matrixRowsHtml || `<tr><td colspan="11" style="text-align:center; padding:20px; color:var(--slate-500);">No units assigned to your role.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  /* --- 9 TOR DATA MODULES VIEW --- */
+  function renderModuleView(tabId) {
+    const ctx = getActiveUserContext();
+    const rows = getFilteredList(tabId);
+    const meta = {
+      policies: { title: '1. Policies, Procedures & Clinical Documents', sub: 'Track unit policies, protocols, automatic 60-day expiry countdowns, and committee follow-ups.' },
+      kpis: { title: '2. Unit KPI & Quality Improvement (QI) Performance', sub: 'Monitor monthly unit KPIs/QIs with automatic variance evaluation and action plan links.' },
+      qips: { title: '3. Quality Improvement Projects (QIP) & Follow-Up Tracker', sub: 'Track unit QIP approvals, completion percentages, and overdue target dates.' },
+      risk_assessments: { title: '4. Unit 5×5 Risk Assessment Log', sub: 'Proactive unit risk scoring (Likelihood × Impact) with automatic Risk Grade calculation.' },
+      risk_register: { title: '5. Hospital Risk Register Management', sub: 'Track registered system risks, mitigation plans, and scheduled committee monitoring dates.' },
+      patient_safety: { title: '6. Monthly Patient Safety Initiatives Completion', sub: 'Audit unit submission completeness across Hand Hygiene, Falls, Documentation, Medication, Pressure Injury & ID Band.' },
+      feedback: { title: '7. Patient & Family Feedback Mechanisms', sub: 'Track unit complaints, suggestions, resolution status, and follow-up actions.' },
+      compliance: { title: '8. Unit Compliance Monitoring & Quality Rounds', sub: 'Log Nursing Quality and Quality Department inspection scores with automatic rating tiers.' },
+      strategic_plan: { title: '9. Nursing Strategic Plan Pillars Scorecard', sub: 'Monitor unit scores across all 7 Strategic Plan pillars and overall average attainment.' }
+    }[tabId];
+
+    const addBtnHtml = ctx.canEdit
+      ? `<button class="btn btn-primary" onclick="openAddModal('${tabId}')">+ Add New Entry</button>`
+      : `<span class="badge b-purple">Read-Only Mode</span>`;
+
+    return `
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">${meta.title} (${rows.length})</div>
+            <div class="panel-sub">${meta.sub}</div>
+          </div>
+          <div>${addBtnHtml}</div>
+        </div>
+        <div class="table-wrap">
+          ${renderModuleTable(tabId, rows, ctx)}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderModuleTable(tabId, rows, ctx) {
+    const emptyRow = (cols) => `<tr><td colspan="${cols}" style="text-align:center; padding:28px; color:var(--slate-500);">No records match your current unit/filter selection.</td></tr>`;
+
+    const supervisionCol = (unit) => {
+      const ch = getChampionForUnit(unit);
+      const sups = getSupervisingMembersForUnit(unit);
+      const chTxt = ch ? formatPersonName(ch, 'Assigned') : '—';
+      const supTxt = sups.length ? sups.map(s => formatPersonName(s, s.slotLabel)).join(', ') : '—';
+      return `<div style="font-size:11.5px;"><strong>Champ:</strong> ${esc(chTxt)}<br/><span style="color:var(--slate-500);"><strong>Sup:</strong> ${esc(supTxt)}</span></div>`;
+    };
+
+    const actionBtns = (id) => {
+      if (!ctx.canEdit) return `<span style="color:var(--slate-400); font-size:11px;">Locked</span>`;
+      return `
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="openEditModal('${tabId}','${id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="askDelete('${tabId}','${id}')">Del</button>
+        </div>`;
+    };
+
+    if (tabId === 'policies') {
+      return `<table>
+        <thead><tr>
+          <th>ID</th><th>Unit / Clinic</th><th>Champion & Supervisor</th><th>Document Title</th><th>Type</th>
+          <th>Validity Date</th><th>Days Left</th><th>Alert</th><th>Status</th><th>Follow-Up</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(11) : rows.map(r => {
+            const m = computePolicyMetrics(r);
+            const aBadge = m.alert === 'EXPIRED' ? 'b-red' : m.alert === 'DUE FOR UPDATE' ? 'b-amber' : 'b-green';
+            return `<tr>
+              <td><strong>${esc(r.code || '')}</strong></td>
+              <td><strong>${esc(r.unit)}</strong><br/><span style="font-size:11px;color:var(--slate-500);">${esc(r.month || '')}</span></td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.title)}</td>
+              <td>${esc(r.docType)}</td>
+              <td>${esc(r.validityDate || '—')}</td>
+              <td style="text-align:center; font-weight:700;">${m.days !== null ? m.days + 'd' : '—'}</td>
+              <td><span class="badge ${aBadge}">${m.alert}</span></td>
+              <td>${esc(r.status)}</td>
+              <td>${r.followUpRequired === 'Yes' ? `<span class="badge b-amber">Yes (${esc(r.actionOwner || 'Owner')})</span>` : '<span class="badge b-gray">No</span>'}</td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'kpis') {
+      return `<table>
+        <thead><tr>
+          <th>ID</th><th>Unit / Clinic</th><th>Champion & Supervisor</th><th>Indicator Title</th><th>Cat</th>
+          <th>Target</th><th>Actual</th><th>Variance</th><th>Result</th><th>Action Plan</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(11) : rows.map(r => {
+            const m = computeKpiMetrics(r);
+            const rBadge = m.met === 'Not Met' ? 'b-red' : m.met === 'Met' ? 'b-green' : 'b-gray';
+            return `<tr>
+              <td><strong>${esc(r.code || '')}</strong></td>
+              <td><strong>${esc(r.unit)}</strong><br/><span style="font-size:11px;color:var(--slate-500);">${esc(r.month || '')}</span></td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.title)}</td>
+              <td><span class="badge b-blue">${esc(r.category)}</span></td>
+              <td>${esc(r.target)}</td>
+              <td><strong>${esc(r.actual)}</strong></td>
+              <td style="font-weight:700;">${m.variance !== null ? (m.variance > 0 ? '+' + m.variance : m.variance) : '—'}</td>
+              <td><span class="badge ${rBadge}">${m.met}</span></td>
+              <td>${r.actionPlanRequired === 'Yes' ? `<span class="badge b-amber">Yes ${r.linkedQip ? '(' + esc(r.linkedQip) + ')' : ''}</span>` : 'No'}</td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'qips') {
+      return `<table>
+        <thead><tr>
+          <th>QIP ID</th><th>Unit / Clinic</th><th>Champion & Supervisor</th><th>QIP Title</th><th>Source</th>
+          <th>Approved</th><th>Target Date</th><th>Days Left</th><th>Status</th><th>% Done</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(11) : rows.map(r => {
+            const d = computeQipDays(r);
+            const sBadge = r.status === 'Delayed / Overdue' ? 'b-red' : r.status === 'Completed' ? 'b-green' : 'b-blue';
+            return `<tr>
+              <td><strong>${esc(r.code || '')}</strong></td>
+              <td><strong>${esc(r.unit)}</strong></td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.title)}</td>
+              <td>${esc(r.source)}</td>
+              <td>${esc(r.approved)}</td>
+              <td>${esc(r.targetDate || '—')}</td>
+              <td style="text-align:center;">${d !== null ? d + 'd' : '—'}</td>
+              <td><span class="badge ${sBadge}">${esc(r.status)}</span></td>
+              <td><strong>${esc(r.progress || 0)}%</strong></td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'risk_assessments') {
+      return `<table>
+        <thead><tr>
+          <th>ID</th><th>Unit / Clinic</th><th>Champion & Supervisor</th><th>Identified Risk Factor</th>
+          <th>L × I</th><th>Score</th><th>Risk Grade</th><th>Escalated?</th><th>Risk Reg #</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(10) : rows.map(r => {
+            const m = computeRiskAssessment(r);
+            const gBadge = m.grade === 'Extreme' ? 'b-red' : m.grade === 'High' ? 'b-amber' : m.grade === 'Moderate' ? 'b-blue' : 'b-green';
+            return `<tr>
+              <td><strong>${esc(r.code || '')}</strong></td>
+              <td><strong>${esc(r.unit)}</strong><br/><span style="font-size:11px;color:var(--slate-500);">${esc(r.month || '')}</span></td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.riskFactor)}</td>
+              <td style="text-align:center;">${esc(r.likelihood)} × ${esc(r.impact)}</td>
+              <td style="text-align:center; font-weight:800;">${m.score}</td>
+              <td><span class="badge ${gBadge}">${m.grade}</span></td>
+              <td>${esc(r.escalated)}</td>
+              <td>${esc(r.linkedRiskReg || '—')}</td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'risk_register') {
+      return `<table>
+        <thead><tr>
+          <th>Reg #</th><th>Unit / Clinic</th><th>Champion & Supervisor</th><th>Category</th><th>Risk Title</th>
+          <th>Grade</th><th>Status</th><th>Next Review</th><th>Alert</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(10) : rows.map(r => {
+            const alert = computeRiskRegisterAlert(r);
+            const aBadge = alert === 'OVERDUE REVIEW' ? 'b-red' : alert === 'DUE SOON' ? 'b-amber' : alert === 'CLOSED' ? 'b-gray' : 'b-green';
+            const gBadge = r.grade === 'Extreme' ? 'b-red' : r.grade === 'High' ? 'b-amber' : 'b-blue';
+            return `<tr>
+              <td><strong>${esc(r.regNumber)}</strong></td>
+              <td><strong>${esc(r.unit)}</strong></td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.category)}</td>
+              <td>${esc(r.title)}</td>
+              <td><span class="badge ${gBadge}">${esc(r.grade)}</span></td>
+              <td>${esc(r.status)}</td>
+              <td>${esc(r.nextMonitoringDate || '—')}</td>
+              <td><span class="badge ${aBadge}">${alert}</span></td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'patient_safety') {
+      return `<table>
+        <thead><tr>
+          <th>Unit / Clinic</th><th>Month</th><th>Champion & Supervisor</th><th>Hand Hyg</th><th>Falls</th>
+          <th>Doc Acc</th><th>Med Err</th><th>Pressure Inj</th><th>ID Band</th><th>Completion</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(11) : rows.map(r => {
+            const m = computeSafetyCompletion(r);
+            const cBadge = m.pct === 100 ? 'b-green' : m.pct >= 75 ? 'b-amber' : 'b-red';
+            const yn = (v) => `<span class="badge ${v === 'Yes' ? 'b-green' : v === 'No' ? 'b-red' : 'b-gray'}">${esc(v)}</span>`;
+            return `<tr>
+              <td><strong>${esc(r.unit)}</strong></td>
+              <td>${esc(r.month)}</td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${yn(r.handHygiene)}</td>
+              <td>${yn(r.falls)}</td>
+              <td>${yn(r.documentation)}</td>
+              <td>${yn(r.medication)}</td>
+              <td>${yn(r.pressureInjury)}</td>
+              <td>${yn(r.idBand)}</td>
+              <td><span class="badge ${cBadge}">${m.pct}%</span></td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'feedback') {
+      return `<table>
+        <thead><tr>
+          <th>Ticket #</th><th>Unit / Clinic</th><th>Month</th><th>Champion & Supervisor</th><th>Type</th>
+          <th>Summary</th><th>Resolved?</th><th>Follow-Up Action</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(9) : rows.map(r => {
+            const tBadge = r.type === 'Complaint' ? 'b-red' : r.type === 'Suggestion' ? 'b-blue' : 'b-green';
+            return `<tr>
+              <td><strong>${esc(r.ticketNumber)}</strong></td>
+              <td><strong>${esc(r.unit)}</strong></td>
+              <td>${esc(r.month)}</td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td><span class="badge ${tBadge}">${esc(r.type)}</span></td>
+              <td>${esc(r.summary)}</td>
+              <td><span class="badge ${r.resolved === 'Yes' ? 'b-green' : 'b-red'}">${esc(r.resolved)}</span></td>
+              <td>${esc(r.followUpAction || '—')}</td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'compliance') {
+      return `<table>
+        <thead><tr>
+          <th>Unit / Clinic</th><th>Month</th><th>Champion & Supervisor</th><th>Inspection Type</th>
+          <th>Score %</th><th>Rating</th><th>Key Findings</th><th>Follow-Up</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(9) : rows.map(r => {
+            const rating = computeComplianceRating(r);
+            const rBadge = rating.startsWith('Compliant') ? 'b-green' : rating === 'Needs Improvement' ? 'b-amber' : 'b-red';
+            return `<tr>
+              <td><strong>${esc(r.unit)}</strong></td>
+              <td>${esc(r.month)}</td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.inspectionType)}</td>
+              <td style="font-weight:800;">${esc(r.score)}%</td>
+              <td><span class="badge ${rBadge}">${rating}</span></td>
+              <td>${esc(r.findings || '—')}</td>
+              <td>${r.followUpRequired === 'Yes' ? `<span class="badge b-amber">Yes (${esc(r.targetDate || '')})</span>` : 'No'}</td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+
+    if (tabId === 'strategic_plan') {
+      return `<table>
+        <thead><tr>
+          <th>Unit / Clinic</th><th>Month</th><th>Champion & Supervisor</th>
+          <th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th>
+          <th>Avg %</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.length === 0 ? emptyRow(13) : rows.map(r => {
+            const avg = computeStrategicAvg(r);
+            const st = avg === null ? 'Pending' : avg >= 85 ? 'On Track' : 'Needs Focus';
+            return `<tr>
+              <td><strong>${esc(r.unit)}</strong></td>
+              <td>${esc(r.month)}</td>
+              <td>${supervisionCol(r.unit)}</td>
+              <td>${esc(r.p1)}%</td><td>${esc(r.p2)}%</td><td>${esc(r.p3)}%</td><td>${esc(r.p4)}%</td>
+              <td>${esc(r.p5)}%</td><td>${esc(r.p6)}%</td><td>${esc(r.p7)}%</td>
+              <td style="font-weight:800;">${avg !== null ? avg + '%' : '—'}</td>
+              <td><span class="badge ${st === 'On Track' ? 'b-green' : 'b-amber'}">${st}</span></td>
+              <td>${actionBtns(r.id)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody></table>`;
+    }
+    return '';
+  }
+
+  /* --- GOVERNANCE, UNIT CHAMPIONS, 30 MEMBERS (<=10 UNITS) & LEAVE VIEW --- */
+  function renderGovernanceView() {
+    const ctx = getActiveUserContext();
+    const canAdmin = ctx.isFullAccess;
+
+    // 1. Leadership Cards
+    const leadCards = appState.leadership.map(l => `
+      <div class="gov-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="badge" style="background:var(--navy-900); color:#fff;">${esc(l.role.toUpperCase())}</span>
+          <span class="badge b-green">FULL ACCESS</span>
+        </div>
+        <div style="font-size:15px; font-weight:700; color:var(--slate-900);">${esc(formatPersonName(l, 'Not Set Yet'))}</div>
+        <div style="font-size:12px; color:var(--slate-600); margin-top:2px;">${esc(l.title)} ${l.staffId ? '• ID: ' + esc(l.staffId) : ''}</div>
+        <div style="font-size:11.5px; color:var(--slate-500); margin-top:6px;">PIN Protection: <strong>${l.pin ? 'Enabled (••••)' : 'None'}</strong></div>
+        ${canAdmin ? `<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="openEditLeadership('${l.id}')">Edit Profile / PIN</button></div>` : ''}
+      </div>
+    `).join('');
+
+    // 2. Unit Champions Table
+    const champRows = appState.unitChampions.map(c => {
+      const sups = getSupervisingMembersForUnit(c.unit);
+      const supNames = sups.length ? sups.map(s => formatPersonName(s, s.slotLabel)).join(', ') : 'Unassigned';
+      return `
+        <tr>
+          <td><strong>${esc(c.unit)}</strong></td>
+          <td><span class="champ-chip">${esc(formatPersonName(c, 'Unnamed Champion'))}</span></td>
+          <td>${esc(c.title || 'Unit Quality Champion')}</td>
+          <td>${esc(c.staffId || '—')}</td>
+          <td>${esc(supNames)}</td>
+          <td>${c.pin ? '🔒 Set' : 'None'}</td>
+          <td><span class="badge ${c.enabled !== false ? 'b-green' : 'b-gray'}">${c.enabled !== false ? 'Active' : 'Disabled'}</span></td>
+          <td>
+            ${canAdmin ? `
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="openEditChampionModal('${c.id}')">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteChampion('${c.id}')">Remove</button>
+              </div>` : '<span style="font-size:11px;color:var(--slate-400);">Admin Only</span>'}
+          </td>
+        </tr>`;
+    }).join('');
+
+    // 3. 30 Committee Members Roster (Up to 10 Units Each)
+    const memberRows = appState.members.map(m => {
+      const uChips = (m.units && m.units.length)
+        ? m.units.map(u => {
+            const ch = getChampionForUnit(u);
+            return `<span class="unit-chip">${esc(u)}${ch ? ' • Champ: ' + esc(formatPersonName(ch, 'Set')) : ''}</span>`;
+          }).join('')
+        : `<span style="color:var(--slate-400); font-size:12px;">No units/clinics assigned</span>`;
+      return `
+        <tr>
+          <td><strong>${esc(m.slotLabel)}</strong></td>
+          <td><strong>${esc(formatPersonName(m, '—'))}</strong><br/><span style="font-size:11px; color:var(--slate-500);">${esc(m.title)} ${m.staffId ? '• ' + esc(m.staffId) : ''}</span></td>
+          <td><span class="badge b-blue">${(m.units || []).length} / ${MAX_UNITS_PER_MEMBER} Units</span></td>
+          <td>${uChips}</td>
+          <td>${m.pin ? '🔒 Set' : 'None'}</td>
+          <td>
+            ${canAdmin ? `<button class="btn btn-outline btn-sm" onclick="openEditMemberModal('${m.id}')">Edit / Assign Units (≤10)</button>` : '<span style="font-size:11px;color:var(--slate-400);">Admin Only</span>'}
+          </td>
+        </tr>`;
+    }).join('');
+
+    // 4. 10 View-Only Observers
+    const viewerRows = appState.viewOnlyMembers.map(v => `
+      <tr>
+        <td><strong>${esc(v.slotLabel)}</strong></td>
+        <td><strong>${esc(formatPersonName(v, '—'))}</strong></td>
+        <td>${esc(v.title)}</td>
+        <td>${esc(v.staffId || '—')}</td>
+        <td>${v.pin ? '🔒 Set' : 'None'}</td>
+        <td><span class="badge ${v.enabled !== false ? 'b-purple' : 'b-gray'}">${v.enabled !== false ? 'Active (View Only)' : 'Disabled'}</span></td>
+        <td>
+          ${canAdmin ? `<button class="btn btn-outline btn-sm" onclick="openEditViewerModal('${v.id}')">Edit Viewer</button>` : '<span style="font-size:11px;color:var(--slate-400);">Admin Only</span>'}
+        </td>
+      </tr>
+    `).join('');
+
+    // 5. Leave Delegations
+    const leaveRows = appState.leaveDelegations.map(d => {
+      const orig = appState.members.find(m => m.id === d.memberId);
+      const st = getLeaveStatus(d);
+      const stBadge = st === 'ACTIVE' ? 'b-green' : st === 'SCHEDULED' ? 'b-blue' : 'b-gray';
+      return `
+        <tr>
+          <td><strong>${esc(orig ? formatPersonName(orig, orig.slotLabel) : d.memberId)}</strong></td>
+          <td><strong>${esc(d.replacementName)}</strong><br/><span style="font-size:11px;color:var(--slate-500);">${esc(d.replacementTitle || '')} ${d.replacementStaffId ? '• ' + esc(d.replacementStaffId) : ''}</span></td>
+          <td>${esc(d.startDate)} → ${esc(d.endDate)}</td>
+          <td>${orig ? (orig.units || []).length + ' units inherited' : '—'}</td>
+          <td><span class="badge ${stBadge}">${st}</span></td>
+          <td>
+            ${canAdmin && st !== 'REVOKED' && st !== 'EXPIRED' ? `<button class="btn btn-danger btn-sm" onclick="revokeLeaveDelegation('${d.id}')">Revoke Early</button>` : '—'}
+          </td>
+        </tr>`;
+    }).join('');
+
+    // 6. Master Hospital Units (Up to 60)
+    const unitChips = appState.units.map(u => {
+      const ch = getChampionForUnit(u);
+      return `
+        <span class="unit-chip" style="padding:5px 10px; font-size:12px;">
+          <strong>${esc(u)}</strong>${ch ? ` <span style="color:var(--teal-700);">[Champ: ${esc(formatPersonName(ch, 'Set'))}]</span>` : ''}
+          ${canAdmin ? ` <button onclick="removeMasterUnit('${esc(u)}')" style="border:none; background:transparent; color:var(--red-700); font-weight:800; cursor:pointer; margin-left:4px;" title="Remove Unit">×</button>` : ''}
+        </span>`;
+    }).join('');
+
+    return `
+      <!-- SECTION 1: 3 FULL-ACCESS POSITIONS -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">1. Committee Leadership & Technical Support (3 Full-Access Positions)</div>
+            <div class="panel-sub">Chairperson, Deputy Chairperson, and Technical Support hold full system access across all ${appState.units.length}/${MAX_HOSPITAL_UNITS} units and governance settings</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="gov-grid">${leadCards}</div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: UNIT CHAMPIONS ROSTER -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">2. Unit Champions Roster (${appState.unitChampions.length} Assigned Champions)</div>
+            <div class="panel-sub">Each unit/clinic has a dedicated Unit Champion who enters and edits tracking data for their assigned unit under the supervision of the assigned Committee Member</div>
+          </div>
+          ${canAdmin ? `<button class="btn btn-teal btn-sm" onclick="openAddChampionModal()">+ Assign Unit Champion</button>` : ''}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Assigned Unit / Clinic</th><th>Champion Name</th><th>Title / Designation</th><th>Staff ID</th>
+              <th>Supervising Committee Member</th><th>PIN</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+              ${champRows || `<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--slate-500);">No Unit Champions assigned yet. Click "+ Assign Unit Champion" to assign champions to wards and clinics.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 3: 30 COMMITTEE MEMBERS (UP TO 10 UNITS/CLINICS EACH) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">3. Committee Members / Unit Supervisors Roster (${MAX_COMMITTEE_MEMBERS} Members × Up to ${MAX_UNITS_PER_MEMBER} Units/Clinics Each)</div>
+            <div class="panel-sub">Assign up to 10 hospital units or outpatient clinics per Committee Member (ideal for clinic nurses supervising 10+ clinics)</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
+          <table>
+            <thead><tr>
+              <th>Slot</th><th>Member Name & Title</th><th>Load</th><th>Assigned Units / Clinics & Champions</th><th>PIN</th><th>Action</th>
+            </tr></thead>
+            <tbody>${memberRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 4: TEMPORARY REPLACEMENT ACCESS FOR MEMBERS ON LEAVE -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">4. Temporary Replacement Access for Members on Leave (With Duration)</div>
+            <div class="panel-sub">Delegate a member's supervised units/clinics to a covering nurse during leave dates; access expires automatically after the end date</div>
+          </div>
+          ${canAdmin ? `<button class="btn btn-primary btn-sm" onclick="openAddLeaveModal()">+ Grant Leave Replacement Access</button>` : ''}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Member on Leave</th><th>Replacement Person</th><th>Leave Duration</th><th>Inherited Scope</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+              ${leaveRows || `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--slate-500);">No active or scheduled leave replacements.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 5: 10 VIEW-ONLY OBSERVERS -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">5. View-Only Observers / Stakeholders (Up to ${MAX_VIEW_ONLY_MEMBERS} Accounts)</div>
+            <div class="panel-sub">Read-only access across all hospital units and dashboards without editing permissions</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Slot</th><th>Observer Name</th><th>Designation</th><th>Staff ID</th><th>PIN</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody>${viewerRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 6: MASTER HOSPITAL UNITS & CLINICS (UP TO 60) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">6. Master Hospital Units, Wards & Clinics (${appState.units.length} / ${MAX_HOSPITAL_UNITS} Max)</div>
+            <div class="panel-sub">Add wards or outpatient clinics (comma-separated bulk entry supported) up to 60 total units</div>
+          </div>
+          ${canAdmin ? `
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="newUnitInput" class="control" placeholder="e.g., OPD - Renal Clinic, OPD - Pain Clinic" style="min-width:270px;" />
+              <button class="btn btn-primary btn-sm" onclick="addMasterUnits()">+ Add Unit(s) / Clinic(s)</button>
+            </div>` : ''}
+        </div>
+        <div class="panel-body">
+          <div style="margin-bottom:14px;">${unitChips}</div>
+          ${canAdmin ? `
+            <div style="padding-top:12px; border-top:1px solid var(--slate-200); display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+              <span style="font-size:12px; color:var(--slate-600);">💡 Always click <strong>Backup JSON</strong> in the top bar after updating rosters or records to save a portable copy.</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-amber btn-sm" onclick="promptResetRosterNames()">Clear All Roster Names</button>
+                <button class="btn btn-danger btn-sm" onclick="promptClearAllData()">Reset Entire System</button>
+              </div>
+            </div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ============================================================================
+     7. GOVERNANCE MODALS (LEADERSHIP, CHAMPIONS, 30 MEMBERS <=10 UNITS, VIEWERS, LEAVE)
+     ============================================================================ */
+  function openEditLeadership(leadId) {
+    const l = appState.leadership.find(x => x.id === leadId);
+    if (!l) return;
+    modalContext = { type: 'EDIT_LEADERSHIP', id: leadId };
+    document.getElementById('modalTitle').textContent = `Edit ${l.role} Profile & Access PIN`;
+    document.getElementById('modalBody').innerHTML = `
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name & Credentials</label>
+          <input type="text" id="f_name" class="control" value="${esc(l.name)}" placeholder="e.g., NO. Mariam Ali" />
+        </div>
+        <div class="form-group">
+          <label>Designation / Title</label>
+          <input type="text" id="f_title" class="control" value="${esc(l.title)}" />
+        </div>
+        <div class="form-group">
+          <label>Staff ID</label>
+          <input type="text" id="f_staffId" class="control" value="${esc(l.staffId)}" />
+        </div>
+        <div class="form-group">
+          <label>Access PIN (Optional)</label>
+          <input type="text" id="f_pin" class="control" value="${esc(l.pin)}" placeholder="Leave blank for no PIN" />
+        </div>
+      </div>`;
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function openAddChampionModal() {
+    modalContext = { type: 'ADD_CHAMPION' };
+    document.getElementById('modalTitle').textContent = 'Assign Unit Champion (Unit Data Entry Under Member Supervision)';
+    const unitOpts = appState.units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+    document.getElementById('modalBody').innerHTML = `
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Assigned Unit / Clinic *</label>
+          <select id="f_unit" class="control">${unitOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Unit Champion Name *</label>
+          <input type="text" id="f_name" class="control" placeholder="e.g., SN. Fatima Hassan" />
+        </div>
+        <div class="form-group">
+          <label>Designation / Role</label>
+          <input type="text" id="f_title" class="control" value="Unit Quality Champion" />
+        </div>
+        <div class="form-group">
+          <label>Staff ID</label>
+          <input type="text" id="f_staffId" class="control" />
+        </div>
+        <div class="form-group">
+          <label>Access PIN (Optional)</label>
+          <input type="text" id="f_pin" class="control" placeholder="Optional PIN for Champion login" />
+        </div>
+      </div>`;
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function openEditChampionModal(champId) {
+    const c = appState.unitChampions.find(x => x.id === champId);
+    if (!c) return;
+    modalContext = { type: 'EDIT_CHAMPION', id: champId };
+    document.getElementById('modalTitle').textContent = `Edit Unit Champion — ${c.unit}`;
+    const unitOpts = appState.units.map(u => `<option value="${esc(u)}" ${u === c.unit ? 'selected' : ''}>${esc(u)}</option>`).join('');
+    document.getElementById('modalBody').innerHTML = `
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Assigned Unit / Clinic *</label>
+          <select id="f_unit" class="control">${unitOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Unit Champion Name *</label>
+          <input type="text" id="f_name" class="control" value="${esc(c.name)}" />
+        </div>
+        <div class="form-group">
+          <label>Designation / Role</label>
+          <input type="text" id="f_title" class="control" value="${esc(c.title)}" />
+        </div>
+        <div class="form-group">
+          <label>Staff ID</label>
+          <input type="text" id="f_staffId" class="control" value="${esc(c.staffId)}" />
+        </div>
+        <div class="form-group">
+          <label>Access PIN (Optional)</label>
+          <input type="text" id="f_pin" class="control" value="${esc(c.pin)}" />
+        </div>
+        <div class="form-group">
+          <label>Account Status</label>
+          <select id="f_enabled" class="control">
+            <option value="true" ${c.enabled !== false ? 'selected' : ''}>Active</option>
+            <option value="false" ${c.enabled === false ? 'selected' : ''}>Disabled</option>
+          </select>
+        </div>
+      </div>`;
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function deleteChampion(champId) {
+    appState.unitChampions = appState.unitChampions.filter(c => c.id !== champId);
+    saveState();
+    populateUserSwitcher();
+    renderAll();
+    showToast('Unit Champion removed.');
+  }
+
+  function openEditMemberModal(memId) {
+    const m = appState.members.find(x => x.id === memId);
+    if (!m) return;
+    modalContext = { type: 'EDIT_MEMBER', id: memId };
+    document.getElementById('modalTitle').textContent = `Edit ${m.slotLabel} & Assign Up to ${MAX_UNITS_PER_MEMBER} Units / Clinics`;
+
+    let unitSlotsHtml = '';
+    for (let i = 0; i < MAX_UNITS_PER_MEMBER; i++) {
+      const currentVal = (m.units && m.units[i]) ? m.units[i] : '';
+      let opts = `<option value="">-- Unassigned Slot ${i + 1} --</option>`;
+      appState.units.forEach(u => {
+        opts += `<option value="${esc(u)}" ${u === currentVal ? 'selected' : ''}>${esc(u)}</option>`;
+      });
+      unitSlotsHtml += `
+        <div class="form-group">
+          <label>Supervised Unit / Clinic Slot ${i + 1}</label>
+          <select id="f_unit_${i}" class="control">${opts}</select>
+        </div>`;
+    }
+
+    document.getElementById('modalBody').innerHTML = `
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Committee Member Name</label>
+          <input type="text" id="f_name" class="control" value="${esc(m.name)}" placeholder="Enter member name" />
+        </div>
+        <div class="form-group">
+          <label>Role / Designation</label>
+          <input type="text" id="f_title" class="control" value="${esc(m.title)}" placeholder="e.g., Clinic Nursing Quality Supervisor" />
+        </div>
+        <div class="form-group">
+          <label>Staff ID</label>
+          <input type="text" id="f_staffId" class="control" value="${esc(m.staffId)}" />
+        </div>
+        <div class="form-group">
+          <label>Access PIN (Optional)</label>
+          <input type="text" id="f_pin" class="control" value="${esc(m.pin)}" placeholder="Optional PIN" />
+        </div>
+        <div class="form-group full" style="border-top:1px solid var(--slate-200); padding-top:10px; margin-top:4px;">
+          <label style="color:var(--navy-900);">Assigned Units / Clinics (Up to ${MAX_UNITS_PER_MEMBER} Units per Member)</label>
+          <span style="font-size:11.5px; color:var(--slate-500);">Select up to 10 wards or outpatient clinics supervised by this Committee Member.</span>
+        </div>
+        ${unitSlotsHtml}
+      </div>`;
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function openEditViewerModal(viewerId) {
+    const v = appState.viewOnlyMembers.find(x => x.id === viewerId);
+    if (!v) return;
+    modalContext = { type: 'EDIT_VIEWER', id: viewerId };
+    document.getElementById('modalTitle').textContent = `Edit View-Only Observer (${v.slotLabel})`;
+    document.getElementById('modalBody').innerHTML = `
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Observer Name</label>
+          <input type="text" id="f_name" class="control" value="${esc(v.name)}" placeholder="Enter observer name" />
+        </div>
+        <div class="form-group">
+          <label>Designation / Title</label>
+          <input type="text" id="f_title" class="control" value="${esc(v.title)}" />
+        </div>
+        <div class="form-group">
+          <label>Staff ID</label>
+          <input type="text" id="f_staffId" class="control" value="${esc(v.staffId)}" />
+        </div>
+        <div class="form-group">
+          <label>Access PIN (Optional)</label>
+          <input type="text" id="f_pin" class="control" value="${esc(v.pin)}" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f_enabled" class="control">
+            <option value="true" ${v.enabled !== false ? 'selected' : ''}>Active (View Only)</option>
+            <option value="false" ${v.enabled === false ? 'selected' : ''}>Disabled</option>
+          </select>
+        </div>
+      </div>`;
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function openAddLeaveModal() {
+    modalContext = { type: 'ADD_LEAVE' };
+    document.getElementById('modalTitle').textContent = 'Grant Temporary Replacement Access for Member on Leave';
+    const memOpts = appState.members.map(m =>
+      `<option value="${m.id}">${esc(m.slotLabel)}: ${esc(formatPersonName(m, 'Unassigned'))} (${(m.units || []).length} units)</option>`
+    ).join('');
+    document.getElementById('modalBody').innerHTML = `
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Committee Member Going on Leave *</label>
+          <select id="f_memberId" class="control">${memOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Replacement Person Name *</label>
+          <input type="text" id="f_repName" class="control" placeholder="Covering nurse name" />
+        </div>
+        <div class="form-group">
+          <label>Replacement Title / Role</label>
+          <input type="text" id="f_repTitle" class="control" value="Acting Committee Representative" />
+        </div>
+        <div class="form-group">
+          <label>Replacement Staff ID</label>
+          <input type="text" id="f_repStaffId" class="control" />
+        </div>
+        <div class="form-group">
+          <label>Temporary Access PIN (Optional)</label>
+          <input type="text" id="f_pin" class="control" />
+        </div>
+        <div class="form-group">
+          <label>Leave Start Date *</label>
+          <input type="date" id="f_startDate" class="control" value="${todayISO()}" />
+        </div>
+        <div class="form-group">
+          <label>Leave End Date *</label>
+          <input type="date" id="f_endDate" class="control" />
+        </div>
+      </div>`;
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function revokeLeaveDelegation(delId) {
+    const d = appState.leaveDelegations.find(x => x.id === delId);
+    if (d) d.revoked = true;
+    saveState();
+    populateUserSwitcher();
+    renderAll();
+    showToast('Temporary leave replacement access revoked.');
+  }
+
+  function addMasterUnits() {
+    const inp = document.getElementById('newUnitInput');
+    if (!inp) return;
+    const parts = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!parts.length) return;
+
+    let added = 0;
+    parts.forEach(p => {
+      if (appState.units.length < MAX_HOSPITAL_UNITS && !appState.units.includes(p)) {
+        appState.units.push(p);
+        added++;
+      }
+    });
+    inp.value = '';
+    saveState();
+    populateFilterDropdowns();
+    renderAll();
+    showToast(added > 0 ? `Added ${added} unit(s)/clinic(s) (${appState.units.length}/${MAX_HOSPITAL_UNITS}).` : 'Units already exist or 60-unit limit reached.');
+  }
+
+  function removeMasterUnit(unitName) {
+    appState.units = appState.units.filter(u => u !== unitName);
+    appState.members.forEach(m => {
+      m.units = (m.units || []).filter(u => u !== unitName);
+    });
+    saveState();
+    populateUserSwitcher();
+    populateFilterDropdowns();
+    renderAll();
+    showToast(`Removed ${unitName}.`);
+  }
+
+  /* ============================================================================
+     8. ADD / EDIT RECORD MODALS FOR ALL 9 TOR MODULES
+     ============================================================================ */
+  function openAddModal(tabId) {
+    const ctx = getActiveUserContext();
+    if (!ctx.canEdit) return;
+    if (!ctx.allowedUnits.length) {
+      showToast('No units assigned to your account. Contact Leadership to assign units.');
+      return;
+    }
+    modalContext = { type: 'RECORD', mode: 'ADD', tabId };
+    document.getElementById('modalTitle').textContent = `Add Entry — ${TABS.find(t => t.id === tabId).label}`;
+    document.getElementById('modalBody').innerHTML = buildRecordFormHtml(tabId, null, ctx.allowedUnits);
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function openEditModal(tabId, recordId) {
+    const ctx = getActiveUserContext();
+    if (!ctx.canEdit) return;
+    const rec = (appState[tabId] || []).find(r => r.id === recordId);
+    if (!rec) return;
+    modalContext = { type: 'RECORD', mode: 'EDIT', tabId, id: recordId };
+    document.getElementById('modalTitle').textContent = `Edit Entry — ${TABS.find(t => t.id === tabId).label}`;
+    document.getElementById('modalBody').innerHTML = buildRecordFormHtml(tabId, rec, ctx.allowedUnits);
+    document.getElementById('recordModal').classList.add('open');
+  }
+
+  function closeModal() {
+    modalContext = null;
+    document.getElementById('recordModal').classList.remove('open');
+  }
+
+  function buildRecordFormHtml(tabId, rec, allowedUnits) {
+    const uVal = rec ? rec.unit : (filterUnit !== 'ALL' && allowedUnits.includes(filterUnit) ? filterUnit : allowedUnits[0]);
+    const mVal = rec ? rec.month : MONTHS[new Date().getMonth()];
+    const unitSel = `<select id="f_unit" class="control">${allowedUnits.map(u => `<option value="${esc(u)}" ${u === uVal ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>`;
+    const monthSel = `<select id="f_month" class="control">${MONTHS.map(m => `<option value="${m}" ${m === mVal ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+
+    if (tabId === 'policies') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Review Month</label>${monthSel}</div>
+        <div class="form-group full"><label>Document Title *</label><input type="text" id="f_title" class="control" value="${esc(rec?.title || '')}" /></div>
+        <div class="form-group"><label>Document Type</label>
+          <select id="f_docType" class="control">${['Policy','Procedure','Protocol','Guideline','Scope of Service','Flow Chart','Disaster Plan','Form'].map(x => `<option ${rec?.docType===x?'selected':''}>${x}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Validity / Expiry Date</label><input type="date" id="f_validityDate" class="control" value="${esc(rec?.validityDate || '')}" /></div>
+        <div class="form-group"><label>Current Status</label>
+          <select id="f_status" class="control">${['Active / Valid','Due Soon (<=60 Days)','Expired','Under Review','Waiting Approval','Waiting Upload to Portal'].map(x => `<option ${rec?.status===x?'selected':''}>${x}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Follow-Up Required?</label>
+          <select id="f_followUpRequired" class="control"><option value="No" ${rec?.followUpRequired==='No'?'selected':''}>No</option><option value="Yes" ${rec?.followUpRequired==='Yes'?'selected':''}>Yes</option></select>
+        </div>
+        <div class="form-group"><label>Action Owner</label><input type="text" id="f_actionOwner" class="control" value="${esc(rec?.actionOwner || '')}" /></div>
+        <div class="form-group"><label>Remarks</label><input type="text" id="f_remarks" class="control" value="${esc(rec?.remarks || '')}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'kpis') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Reporting Month</label>${monthSel}</div>
+        <div class="form-group full"><label>KPI / QI Indicator Title *</label><input type="text" id="f_title" class="control" value="${esc(rec?.title || '')}" /></div>
+        <div class="form-group"><label>Category</label><select id="f_category" class="control"><option ${rec?.category==='KPI'?'selected':''}>KPI</option><option ${rec?.category==='QI'?'selected':''}>QI</option></select></div>
+        <div class="form-group"><label>Target Direction</label><select id="f_direction" class="control"><option ${rec?.direction==='Higher is Better'?'selected':''}>Higher is Better</option><option ${rec?.direction==='Lower is Better'?'selected':''}>Lower is Better</option></select></div>
+        <div class="form-group"><label>Target Value *</label><input type="number" step="0.01" id="f_target" class="control" value="${esc(rec?.target ?? '')}" /></div>
+        <div class="form-group"><label>Actual Value *</label><input type="number" step="0.01" id="f_actual" class="control" value="${esc(rec?.actual ?? '')}" /></div>
+        <div class="form-group"><label>Action Plan Required?</label><select id="f_actionPlanRequired" class="control"><option ${rec?.actionPlanRequired==='No'?'selected':''}>No</option><option ${rec?.actionPlanRequired==='Yes'?'selected':''}>Yes</option></select></div>
+        <div class="form-group"><label>Linked QIP #</label><input type="text" id="f_linkedQip" class="control" value="${esc(rec?.linkedQip || '')}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'qips') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Trigger / Source</label><select id="f_source" class="control">${['KPI Variance','Risk Register','Patient Safety Audit','Compliance Round','Feedback / Complaint'].map(x => `<option ${rec?.source===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group full"><label>QIP Title *</label><input type="text" id="f_title" class="control" value="${esc(rec?.title || '')}" /></div>
+        <div class="form-group"><label>Approved by Quality?</label><select id="f_approved" class="control"><option ${rec?.approved==='Approved'?'selected':''}>Approved</option><option ${rec?.approved==='Pending'?'selected':''}>Pending</option><option ${rec?.approved==='Rejected'?'selected':''}>Rejected</option></select></div>
+        <div class="form-group"><label>Target Completion Date</label><input type="date" id="f_targetDate" class="control" value="${esc(rec?.targetDate || '')}" /></div>
+        <div class="form-group"><label>Current Status</label><select id="f_status" class="control">${['Not Started','In Progress','Delayed / Overdue','Completed','On Hold'].map(x => `<option ${rec?.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label>% Complete (0-100)</label><input type="number" min="0" max="100" id="f_progress" class="control" value="${esc(rec?.progress ?? 0)}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'risk_assessments') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Month</label>${monthSel}</div>
+        <div class="form-group full"><label>Identified Risk Factor *</label><input type="text" id="f_riskFactor" class="control" value="${esc(rec?.riskFactor || '')}" /></div>
+        <div class="form-group"><label>Likelihood (1-5)</label><select id="f_likelihood" class="control">${[1,2,3,4,5].map(n => `<option value="${n}" ${Number(rec?.likelihood)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Impact (1-5)</label><select id="f_impact" class="control">${[1,2,3,4,5].map(n => `<option value="${n}" ${Number(rec?.impact)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Escalated to Risk Register?</label><select id="f_escalated" class="control"><option ${rec?.escalated==='No'?'selected':''}>No</option><option ${rec?.escalated==='Yes'?'selected':''}>Yes</option></select></div>
+        <div class="form-group"><label>Linked Risk Reg #</label><input type="text" id="f_linkedRiskReg" class="control" value="${esc(rec?.linkedRiskReg || '')}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'risk_register') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>System Risk Register # *</label><input type="text" id="f_regNumber" class="control" value="${esc(rec?.regNumber || '')}" placeholder="e.g., RR-2026-014" /></div>
+        <div class="form-group"><label>Risk Category</label><select id="f_category" class="control">${['Clinical Care','Medication Safety','Infection Control','Equipment / Environment','Staffing / Competency','Patient Flow'].map(x => `<option ${rec?.category===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Risk Grade</label><select id="f_grade" class="control">${['Low','Moderate','High','Extreme'].map(x => `<option ${rec?.grade===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group full"><label>Risk Title *</label><input type="text" id="f_title" class="control" value="${esc(rec?.title || '')}" /></div>
+        <div class="form-group"><label>Current Risk Status</label><select id="f_status" class="control">${['Open - Active','Mitigated / Monitoring','Escalated','Closed'].map(x => `<option ${rec?.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Next Monitoring Date</label><input type="date" id="f_nextMonitoringDate" class="control" value="${esc(rec?.nextMonitoringDate || '')}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'patient_safety') {
+      const ynSel = (id, val) => `<select id="${id}" class="control"><option ${val==='Yes'?'selected':''}>Yes</option><option ${val==='No'?'selected':''}>No</option><option ${val==='NA'?'selected':''}>NA</option></select>`;
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Month</label>${monthSel}</div>
+        <div class="form-group"><label>Hand Hygiene Submitted?</label>${ynSel('f_handHygiene', rec?.handHygiene || 'Yes')}</div>
+        <div class="form-group"><label>Falls Prevention Submitted?</label>${ynSel('f_falls', rec?.falls || 'Yes')}</div>
+        <div class="form-group"><label>Documentation Accuracy?</label>${ynSel('f_documentation', rec?.documentation || 'Yes')}</div>
+        <div class="form-group"><label>Medication Error Prevention?</label>${ynSel('f_medication', rec?.medication || 'Yes')}</div>
+        <div class="form-group"><label>Pressure Injury Prevention?</label>${ynSel('f_pressureInjury', rec?.pressureInjury || 'Yes')}</div>
+        <div class="form-group"><label>ID Band Accuracy?</label>${ynSel('f_idBand', rec?.idBand || 'Yes')}</div>
+        <div class="form-group"><label>Other Safety Initiatives?</label>${ynSel('f_other', rec?.other || 'NA')}</div>
+      </div>`;
+    }
+
+    if (tabId === 'feedback') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Month</label>${monthSel}</div>
+        <div class="form-group"><label>Feedback / Ticket # *</label><input type="text" id="f_ticketNumber" class="control" value="${esc(rec?.ticketNumber || '')}" /></div>
+        <div class="form-group"><label>Feedback Type</label><select id="f_type" class="control"><option ${rec?.type==='Complaint'?'selected':''}>Complaint</option><option ${rec?.type==='Suggestion'?'selected':''}>Suggestion</option><option ${rec?.type==='Compliment'?'selected':''}>Compliment</option></select></div>
+        <div class="form-group full"><label>Summary *</label><input type="text" id="f_summary" class="control" value="${esc(rec?.summary || '')}" /></div>
+        <div class="form-group"><label>Resolved?</label><select id="f_resolved" class="control"><option ${rec?.resolved==='No'?'selected':''}>No</option><option ${rec?.resolved==='Yes'?'selected':''}>Yes</option></select></div>
+        <div class="form-group"><label>Follow-Up Action Taken</label><input type="text" id="f_followUpAction" class="control" value="${esc(rec?.followUpAction || '')}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'compliance') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Month</label>${monthSel}</div>
+        <div class="form-group"><label>Inspection / Round Type</label><select id="f_inspectionType" class="control">${['Nursing Quality Round','Quality Department Round','Infection Control Round','Safety Walkround','Other'].map(x => `<option ${rec?.inspectionType===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Inspection Score % (0-100) *</label><input type="number" step="0.1" min="0" max="100" id="f_score" class="control" value="${esc(rec?.score ?? '')}" /></div>
+        <div class="form-group full"><label>Key Findings / Gaps</label><input type="text" id="f_findings" class="control" value="${esc(rec?.findings || '')}" /></div>
+        <div class="form-group"><label>Follow-Up Required?</label><select id="f_followUpRequired" class="control"><option ${rec?.followUpRequired==='No'?'selected':''}>No</option><option ${rec?.followUpRequired==='Yes'?'selected':''}>Yes</option></select></div>
+        <div class="form-group"><label>Target Closure Date</label><input type="date" id="f_targetDate" class="control" value="${esc(rec?.targetDate || '')}" /></div>
+      </div>`;
+    }
+
+    if (tabId === 'strategic_plan') {
+      return `<div class="form-grid">
+        <div class="form-group"><label>Department / Unit / Clinic *</label>${unitSel}</div>
+        <div class="form-group"><label>Month</label>${monthSel}</div>
+        ${[1,2,3,4,5,6,7].map(n => `
+          <div class="form-group"><label>Pillar ${n} Score (%)</label><input type="number" min="0" max="100" id="f_p${n}" class="control" value="${esc(rec?.['p'+n] ?? 85)}" /></div>
+        `).join('')}
+      </div>`;
+    }
+    return '';
+  }
+
+  function saveRecordForm() {
+    if (!modalContext) return;
+
+    if (modalContext.type === 'EDIT_LEADERSHIP') {
+      const l = appState.leadership.find(x => x.id === modalContext.id);
+      if (l) {
+        l.name = document.getElementById('f_name').value.trim();
+        l.title = document.getElementById('f_title').value.trim();
+        l.staffId = document.getElementById('f_staffId').value.trim();
+        l.pin = document.getElementById('f_pin').value.trim();
+      }
+      saveState();
+      closeModal();
+      populateUserSwitcher();
+      renderAll();
+      showToast('Leadership profile updated.');
+      return;
+    }
+
+    if (modalContext.type === 'ADD_CHAMPION' || modalContext.type === 'EDIT_CHAMPION') {
+      const unit = document.getElementById('f_unit').value;
+      const name = document.getElementById('f_name').value.trim();
+      if (!unit || !name) {
+        showToast('Please select a Unit/Clinic and enter the Champion name.');
+        return;
+      }
+      if (modalContext.type === 'ADD_CHAMPION') {
+        appState.unitChampions.push({
+          id: uid('CHAMP'),
+          unit,
+          name,
+          title: document.getElementById('f_title').value.trim() || 'Unit Quality Champion',
+          staffId: document.getElementById('f_staffId').value.trim(),
+          pin: document.getElementById('f_pin').value.trim(),
+          enabled: true
+        });
+      } else {
+        const c = appState.unitChampions.find(x => x.id === modalContext.id);
+        if (c) {
+          c.unit = unit;
+          c.name = name;
+          c.title = document.getElementById('f_title').value.trim();
+          c.staffId = document.getElementById('f_staffId').value.trim();
+          c.pin = document.getElementById('f_pin').value.trim();
+          c.enabled = document.getElementById('f_enabled').value === 'true';
+        }
+      }
+      saveState();
+      closeModal();
+      populateUserSwitcher();
+      renderAll();
+      showToast('Unit Champion saved.');
+      return;
+    }
+
+    if (modalContext.type === 'EDIT_MEMBER') {
+      const m = appState.members.find(x => x.id === modalContext.id);
+      if (m) {
+        m.name = document.getElementById('f_name').value.trim();
+        m.title = document.getElementById('f_title').value.trim();
+        m.staffId = document.getElementById('f_staffId').value.trim();
+        m.pin = document.getElementById('f_pin').value.trim();
+        const selected = [];
+        for (let i = 0; i < MAX_UNITS_PER_MEMBER; i++) {
+          const val = document.getElementById(`f_unit_${i}`).value;
+          if (val && !selected.includes(val)) selected.push(val);
+        }
+        m.units = selected;
+      }
+      saveState();
+      closeModal();
+      populateUserSwitcher();
+      populateFilterDropdowns();
+      renderAll();
+      showToast('Committee Member & supervised units saved.');
+      return;
+    }
+
+    if (modalContext.type === 'EDIT_VIEWER') {
+      const v = appState.viewOnlyMembers.find(x => x.id === modalContext.id);
+      if (v) {
+        v.name = document.getElementById('f_name').value.trim();
+        v.title = document.getElementById('f_title').value.trim();
+        v.staffId = document.getElementById('f_staffId').value.trim();
+        v.pin = document.getElementById('f_pin').value.trim();
+        v.enabled = document.getElementById('f_enabled').value === 'true';
+      }
+      saveState();
+      closeModal();
+      populateUserSwitcher();
+      renderAll();
+      showToast('View-Only Observer updated.');
+      return;
+    }
+
+    if (modalContext.type === 'ADD_LEAVE') {
+      const repName = document.getElementById('f_repName').value.trim();
+      const startDate = document.getElementById('f_startDate').value;
+      const endDate = document.getElementById('f_endDate').value;
+      if (!repName || !startDate || !endDate) {
+        showToast('Please enter replacement name, start date, and end date.');
+        return;
+      }
+      appState.leaveDelegations.push({
+        id: uid('LEAVE'),
+        memberId: document.getElementById('f_memberId').value,
+        replacementName: repName,
+        replacementTitle: document.getElementById('f_repTitle').value.trim(),
+        replacementStaffId: document.getElementById('f_repStaffId').value.trim(),
+        pin: document.getElementById('f_pin').value.trim(),
+        startDate,
+        endDate,
+        revoked: false
+      });
+      saveState();
+      closeModal();
+      populateUserSwitcher();
+      renderAll();
+      showToast('Temporary leave replacement access granted.');
+      return;
+    }
+
+    // TOR Record Save
+    const { tabId, mode, id } = modalContext;
+    const list = appState[tabId];
+    const unit = document.getElementById('f_unit').value;
+    let payload = { unit };
+
+    if (tabId === 'policies') {
+      const title = document.getElementById('f_title').value.trim();
+      if (!title) { showToast('Document Title is required.'); return; }
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        title,
+        docType: document.getElementById('f_docType').value,
+        validityDate: document.getElementById('f_validityDate').value,
+        status: document.getElementById('f_status').value,
+        followUpRequired: document.getElementById('f_followUpRequired').value,
+        actionOwner: document.getElementById('f_actionOwner').value.trim(),
+        remarks: document.getElementById('f_remarks').value.trim()
+      };
+    } else if (tabId === 'kpis') {
+      const title = document.getElementById('f_title').value.trim();
+      if (!title) { showToast('KPI/QI Title is required.'); return; }
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        title,
+        category: document.getElementById('f_category').value,
+        direction: document.getElementById('f_direction').value,
+        target: document.getElementById('f_target').value,
+        actual: document.getElementById('f_actual').value,
+        actionPlanRequired: document.getElementById('f_actionPlanRequired').value,
+        linkedQip: document.getElementById('f_linkedQip').value.trim()
+      };
+    } else if (tabId === 'qips') {
+      const title = document.getElementById('f_title').value.trim();
+      if (!title) { showToast('QIP Title is required.'); return; }
+      payload = {
+        ...payload,
+        source: document.getElementById('f_source').value,
+        title,
+        approved: document.getElementById('f_approved').value,
+        targetDate: document.getElementById('f_targetDate').value,
+        status: document.getElementById('f_status').value,
+        progress: document.getElementById('f_progress').value
+      };
+    } else if (tabId === 'risk_assessments') {
+      const riskFactor = document.getElementById('f_riskFactor').value.trim();
+      if (!riskFactor) { showToast('Identified Risk Factor is required.'); return; }
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        riskFactor,
+        likelihood: document.getElementById('f_likelihood').value,
+        impact: document.getElementById('f_impact').value,
+        escalated: document.getElementById('f_escalated').value,
+        linkedRiskReg: document.getElementById('f_linkedRiskReg').value.trim()
+      };
+    } else if (tabId === 'risk_register') {
+      const regNumber = document.getElementById('f_regNumber').value.trim();
+      const title = document.getElementById('f_title').value.trim();
+      if (!regNumber || !title) { showToast('Risk Register # and Title are required.'); return; }
+      payload = {
+        ...payload,
+        regNumber,
+        category: document.getElementById('f_category').value,
+        grade: document.getElementById('f_grade').value,
+        title,
+        status: document.getElementById('f_status').value,
+        nextMonitoringDate: document.getElementById('f_nextMonitoringDate').value
+      };
+    } else if (tabId === 'patient_safety') {
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        handHygiene: document.getElementById('f_handHygiene').value,
+        falls: document.getElementById('f_falls').value,
+        documentation: document.getElementById('f_documentation').value,
+        medication: document.getElementById('f_medication').value,
+        pressureInjury: document.getElementById('f_pressureInjury').value,
+        idBand: document.getElementById('f_idBand').value,
+        other: document.getElementById('f_other').value
+      };
+    } else if (tabId === 'feedback') {
+      const ticketNumber = document.getElementById('f_ticketNumber').value.trim();
+      const summary = document.getElementById('f_summary').value.trim();
+      if (!ticketNumber || !summary) { showToast('Ticket # and Summary are required.'); return; }
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        ticketNumber,
+        type: document.getElementById('f_type').value,
+        summary,
+        resolved: document.getElementById('f_resolved').value,
+        followUpAction: document.getElementById('f_followUpAction').value.trim()
+      };
+    } else if (tabId === 'compliance') {
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        inspectionType: document.getElementById('f_inspectionType').value,
+        score: document.getElementById('f_score').value,
+        findings: document.getElementById('f_findings').value.trim(),
+        followUpRequired: document.getElementById('f_followUpRequired').value,
+        targetDate: document.getElementById('f_targetDate').value
+      };
+    } else if (tabId === 'strategic_plan') {
+      payload = {
+        ...payload,
+        month: document.getElementById('f_month').value,
+        p1: document.getElementById('f_p1').value,
+        p2: document.getElementById('f_p2').value,
+        p3: document.getElementById('f_p3').value,
+        p4: document.getElementById('f_p4').value,
+        p5: document.getElementById('f_p5').value,
+        p6: document.getElementById('f_p6').value,
+        p7: document.getElementById('f_p7').value
+      };
+    }
+
+    if (mode === 'ADD') {
+      const prefix = { policies: 'POL', kpis: 'KPI', qips: 'QIP', risk_assessments: 'RA' }[tabId] || 'REC';
+      payload.id = uid(tabId.toUpperCase());
+      payload.code = `${prefix}-${String(list.length + 1).padStart(3, '0')}`;
+      list.unshift(payload);
+      showToast('Record added and saved.');
+    } else {
+      const idx = list.findIndex(x => x.id === id);
+      if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+      showToast('Record updated.');
+    }
+
+    saveState();
+    closeModal();
+    renderAll();
+  }
+
+  /* ============================================================================
+     9. DELETE, BACKUP JSON, IMPORT/MERGE, CSV EXPORT & SAMPLE LOADER
+     ============================================================================ */
+  function askDelete(tabId, recordId) {
+    openConfirmModal('Delete Record', 'Are you sure you want to permanently delete this entry?', () => {
+      appState[tabId] = (appState[tabId] || []).filter(r => r.id !== recordId);
+      saveState();
+      renderAll();
+      showToast('Record deleted.');
+    });
+  }
+
+  function promptResetRosterNames() {
+    openConfirmModal('Clear All Roster Names', 'This will clear all entered names in Leadership, Unit Champions, Committee Members, and Observers while keeping your TOR records intact. Proceed?', () => {
+      appState.leadership.forEach(l => { l.name = ''; l.staffId = ''; l.pin = ''; });
+      appState.members = buildDefaultMembers();
+      appState.unitChampions = [];
+      appState.viewOnlyMembers = buildDefaultViewOnlyMembers();
+      appState.leaveDelegations = [];
+      saveState();
+      populateUserSwitcher();
+      populateFilterDropdowns();
+      renderAll();
+      showToast('All roster names cleared.');
+    });
+  }
+
+  function promptClearAllData() {
+    openConfirmModal('Reset Entire System', 'This will wipe all TOR records, champions, and member assignments back to a clean slate. Have you exported a Backup JSON first?', () => {
+      appState = createEmptyState();
+      saveState();
+      populateUserSwitcher();
+      populateFilterDropdowns();
+      renderAll();
+      showToast('System reset to blank state.');
+    });
+  }
+
+  function openConfirmModal(title, message, onProceed) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    const btn = document.getElementById('confirmProceedBtn');
+    btn.onclick = () => {
+      closeConfirmModal();
+      onProceed();
+    };
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeConfirmModal() {
+    document.getElementById('confirmModal').classList.remove('open');
+  }
+
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Nursing_Quality_Committee_Backup_${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup JSON downloaded.');
+  }
+
+  function triggerImportJSON() {
+    document.getElementById('jsonFileInput').click();
+  }
+
+  function handleImportJSON(evt) {
+    const file = evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        appState = normalizeState(parsed);
+        saveState();
+        populateUserSwitcher();
+        populateFilterDropdowns();
+        renderAll();
+        showToast('Backup JSON restored successfully.');
+      } catch (err) {
+        showToast('Invalid JSON backup file.');
+      }
+    };
+    reader.readAsText(file);
+    evt.target.value = '';
+  }
+
+  function exportCurrentCSV() {
+    const targetTab = (activeTab === 'dashboard' || activeTab === 'governance') ? 'policies' : activeTab;
+    const rows = getFilteredList(targetTab);
+    if (!rows.length) {
+      showToast('No rows to export in the current view.');
+      return;
+    }
+    const keys = Object.keys(rows[0]).filter(k => k !== 'id');
+    const csvLines = [keys.join(',')];
+    rows.forEach(r => {
+      csvLines.push(keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','));
+    });
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `NQ_${targetTab}_${todayISO()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${rows.length} rows to CSV.`);
+  }
+
+  function loadSampleTorRecords() {
+    // Preserves existing leadership, members, and champions; only adds sample TOR data
+    if (appState.policies.length === 0) {
+      appState.policies.push(
+        { id: uid('POL'), code: 'POL-001', unit: 'G.ICU / ICU', month: 'Dec', title: 'Central Line Care & Maintenance Bundle', docType: 'Policy', validityDate: '2026-10-15', status: 'Waiting Approval', followUpRequired: 'Yes', actionOwner: 'ICU Unit Champion', remarks: 'Submitted to Nursing Director' },
+        { id: uid('POL'), code: 'POL-002', unit: 'OPD - General Clinic', month: 'Dec', title: 'Outpatient Triage & Fast-Track Escalation SOP', docType: 'Protocol', validityDate: '2027-01-15', status: 'Due Soon (<=60 Days)', followUpRequired: 'Yes', actionOwner: 'OPD Clinic Champion', remarks: 'Under review by Clinic Supervisor' }
+      );
+    }
+    if (appState.kpis.length === 0) {
+      appState.kpis.push(
+        { id: uid('KPI'), code: 'KPI-001', unit: 'G.ICU / ICU', month: 'Dec', title: 'CLABSI Rate per 1,000 Line Days', category: 'KPI', direction: 'Lower is Better', target: '1.50', actual: '2.10', actionPlanRequired: 'Yes', linkedQip: 'QIP-001' },
+        { id: uid('KPI'), code: 'KPI-002', unit: 'OPD - Cardiology Clinic', month: 'Dec', title: 'Clinic Waiting Time <= 20 Mins (%)', category: 'QI', direction: 'Higher is Better', target: '90', actual: '84', actionPlanRequired: 'Yes', linkedQip: 'QIP-002' }
+      );
+    }
+    if (appState.qips.length === 0) {
+      appState.qips.push(
+        { id: uid('QIP'), code: 'QIP-001', unit: 'G.ICU / ICU', source: 'KPI Variance', title: 'Zero-CLABSI Daily Bundle Verification', approved: 'Approved', targetDate: '2027-01-20', status: 'In Progress', progress: 65 }
+      );
+    }
+    saveState();
+    renderAll();
+    showToast('Sample TOR records loaded (your member & champion names remain untouched).');
+  }
+
+  function uid(prefix) {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBox');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  /* ============================================================================
+     10. BOOT APPLICATION
+     ============================================================================ */
+  loadState();
+  populateUserSwitcher();
+  populateFilterDropdowns();
+  renderAll();
+</script>
+</body>
+</html>
