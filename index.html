@@ -266,6 +266,8 @@
     .btn-primary:hover:not(:disabled) { background: var(--navy-800); }
     .btn-teal { background: var(--teal-700); color: var(--white); }
     .btn-teal:hover:not(:disabled) { background: var(--teal-600); }
+    .btn-green { background: var(--green-700); color: var(--white); }
+    .btn-green:hover:not(:disabled) { background: var(--green-600); }
     .btn-outline { background: var(--white); border-color: var(--slate-300); color: var(--slate-700); }
     .btn-outline:hover:not(:disabled) { background: var(--slate-50); border-color: var(--slate-400); }
     .btn-danger { background: var(--red-50); border-color: var(--red-200); color: var(--red-700); }
@@ -444,6 +446,19 @@
       border-radius: 6px;
     }
 
+    /* Code Box for Google Apps Script */
+    .script-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -548,7 +563,7 @@
     </div>
 
     <div class="storage-pill">
-      <span><span class="dot-live"></span><span id="syncStatusLabel">Auto-Saved Locally</span></span>
+      <span><span class="dot-live"></span><span id="syncStatusLabel">Local Browser Saved</span></span>
       <strong id="sidebarUnitCount">0/60 Units</strong>
     </div>
 
@@ -589,6 +604,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="cloudRefreshBtn" class="btn btn-green btn-sm" onclick="syncFromGoogleSheet(true)" style="display:none;" title="Pull latest team updates from Google Sheet">↻ Sync Sheet</button>
         <button class="btn btn-outline btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
         <button class="btn btn-teal btn-sm" onclick="exportBackupJSON()">Backup JSON</button>
         <button class="btn btn-outline btn-sm" onclick="triggerImportJSON()">Import / Merge</button>
@@ -662,80 +678,17 @@
 <!-- TOAST -->
 <div class="toast" id="toastBox"></div>
 
-<!-- OPTIONAL FIREBASE CLOUD SYNC BRIDGE (Works seamlessly when hosted with Firebase config, gracefully falls back offline) -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-  (async function initCloudSync() {
-    try {
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-      const firebaseConfig = JSON.parse(__firebase_config);
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'nursing-quality-tor';
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-
-      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-        await signInWithCustomToken(auth, __initial_auth_token);
-      } else {
-        await signInAnonymously(auth);
-      }
-      if (!auth.currentUser) return;
-
-      const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'committee_state', 'master_v3');
-      let isApplyingRemote = false;
-
-      window.pushCurrentStateToCloud = async function() {
-        if (isApplyingRemote || !auth.currentUser) return;
-        try {
-          await setDoc(stateDocRef, {
-            payload: JSON.stringify(window.appState),
-            updatedAt: new Date().toISOString()
-          });
-          const lbl = document.getElementById('syncStatusLabel');
-          if (lbl) lbl.textContent = 'Cloud & Local Synced';
-        } catch (err) {
-          console.warn('Cloud push skipped:', err);
-        }
-      };
-
-      onSnapshot(stateDocRef, (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-        if (data && data.payload) {
-          try {
-            const remoteState = JSON.parse(data.payload);
-            isApplyingRemote = true;
-            window.applyExternalState(remoteState);
-            isApplyingRemote = false;
-            const lbl = document.getElementById('syncStatusLabel');
-            if (lbl) lbl.textContent = 'Cloud & Local Synced';
-          } catch (e) {
-            isApplyingRemote = false;
-          }
-        }
-      }, (err) => {
-        console.warn('Snapshot listener error:', err);
-      });
-    } catch (e) {
-      console.info('Running in standalone local/browser persistence mode.');
-    }
-  })();
-</script>
-
 <script>
   /* ============================================================================
-     1. CONSTANTS, HOSPITAL UNITS (UP TO 60) & GOVERNANCE SCHEMA
-     - 3 Full-Access Roles: Chairperson, Deputy Chairperson, Technical Support
-     - 30 Committee Members: Up to 10 assigned units/clinics each (supervisors)
-     - Unit Champions: Assigned per hospital unit/clinic to enter & edit unit data
-       under the supervision of the assigned Committee Member
-     - 10 View-Only Observers: Read-only access across all hospital units
-     - Leave Delegations: Temporary replacement access with start & end dates
+     1. CONSTANTS, HOSPITAL UNITS (UP TO 60), FREE GOOGLE SHEETS SYNC & SCHEMA
+     - Optional: Paste your free Google Apps Script Web App URL into
+       DEFAULT_GOOGLE_SHEET_API_URL below (or inside Governance -> Cloud Sync)
+       so everyone opening your GitHub link shares the exact same live Google
+       Sheet database with zero credit card or Firebase billing required!
      ============================================================================ */
+  const DEFAULT_GOOGLE_SHEET_API_URL = ''; // Optional: Paste https://script.google.com/macros/s/.../exec here for permanent link sharing
   const STORAGE_KEY = 'nq_committee_tor_tracker_v3';
+  const SHEET_URL_KEY = 'nq_google_sheet_sync_url_v1';
   const MAX_HOSPITAL_UNITS = 60;
   const MAX_COMMITTEE_MEMBERS = 30;
   const MAX_UNITS_PER_MEMBER = 10;
@@ -766,7 +719,7 @@
     { id: 'feedback', label: '7. Feedback Mechanisms', section: 'TOR DATA MODULES' },
     { id: 'compliance', label: '8. Compliance Rounds', section: 'TOR DATA MODULES' },
     { id: 'strategic_plan', label: '9. Strategic Plan Pillars', section: 'TOR DATA MODULES' },
-    { id: 'governance', label: 'Governance, Champions & Leave', section: 'ADMINISTRATION' }
+    { id: 'governance', label: 'Governance, Champions & Cloud', section: 'ADMINISTRATION' }
   ];
 
   function buildDefaultMembers() {
@@ -812,7 +765,7 @@
         { id: 'LEAD-TECH', role: 'Technical Support', name: '', title: 'Technical Support & System Adjustment', staffId: '', pin: '' }
       ],
       members: buildDefaultMembers(),
-      unitChampions: [], // { id, unit, name, title, staffId, pin, enabled }
+      unitChampions: [],
       viewOnlyMembers: buildDefaultViewOnlyMembers(),
       leaveDelegations: [],
       policies: [],
@@ -840,8 +793,122 @@
   let modalContext = null;
 
   /* ============================================================================
-     2. MULTI-LAYER PERSISTENCE (LocalStorage + SessionStorage + Window.name + Cloud)
+     2. PERSISTENCE + FREE GOOGLE SHEETS LIVE CLOUD SYNC (NO CREDIT CARD NEEDED)
      ============================================================================ */
+  function getGoogleSheetApiUrl() {
+    // 1. Check URL query parameter (?sheet=...) so shared links auto-connect!
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qUrl = params.get('sheet');
+      if (qUrl && qUrl.startsWith('https://script.google.com/')) {
+        try { localStorage.setItem(SHEET_URL_KEY, qUrl.trim()); } catch (e) {}
+        return qUrl.trim();
+      }
+    } catch (e) {}
+
+    // 2. Check saved URL in browser
+    try {
+      const saved = localStorage.getItem(SHEET_URL_KEY);
+      if (saved && saved.startsWith('https://script.google.com/')) return saved.trim();
+    } catch (e) {}
+
+    // 3. Fallback to hardcoded URL if pasted in code
+    if (DEFAULT_GOOGLE_SHEET_API_URL && DEFAULT_GOOGLE_SHEET_API_URL.startsWith('https://script.google.com/')) {
+      return DEFAULT_GOOGLE_SHEET_API_URL.trim();
+    }
+    return '';
+  }
+
+  function updateSyncBadgeUI(text, isCloud) {
+    const lbl = document.getElementById('syncStatusLabel');
+    if (lbl) lbl.textContent = text;
+    const refreshBtn = document.getElementById('cloudRefreshBtn');
+    if (refreshBtn) refreshBtn.style.display = isCloud ? 'inline-flex' : 'none';
+  }
+
+  async function pushToGoogleSheet() {
+    const apiUrl = getGoogleSheetApiUrl();
+    if (!apiUrl) return;
+    updateSyncBadgeUI('Syncing to Sheet...', true);
+    try {
+      await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'save', payload: appState })
+      });
+      updateSyncBadgeUI('Google Sheet Synced', true);
+    } catch (err) {
+      console.warn('Google Sheet push error:', err);
+      updateSyncBadgeUI('Offline (Saved Locally)', true);
+    }
+  }
+
+  async function syncFromGoogleSheet(showNotification = false) {
+    const apiUrl = getGoogleSheetApiUrl();
+    if (!apiUrl) return;
+    updateSyncBadgeUI('Loading Sheet...', true);
+    try {
+      const res = await fetch(apiUrl + (apiUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+      const data = await res.json();
+      if (data && data.status === 'ok' && data.payload && typeof data.payload === 'object') {
+        appState = normalizeState(data.payload);
+        window.appState = appState;
+        const serialized = JSON.stringify(appState);
+        try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        populateUserSwitcher();
+        populateFilterDropdowns();
+        renderAll();
+        updateSyncBadgeUI('Google Sheet Synced', true);
+        if (showNotification) showToast('Latest data synced from Google Sheet!');
+      } else {
+        updateSyncBadgeUI('Google Sheet Connected', true);
+        if (showNotification) showToast('Connected to Google Sheet (ready for first save).');
+      }
+    } catch (err) {
+      console.warn('Google Sheet fetch error:', err);
+      updateSyncBadgeUI('Sheet Sync Error', true);
+      if (showNotification) showToast('Could not reach Google Sheet. Check Web App permissions.');
+    }
+  }
+
+  function saveGoogleSheetConnection() {
+    const inp = document.getElementById('googleSheetUrlInput');
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (!val) {
+      try { localStorage.removeItem(SHEET_URL_KEY); } catch (e) {}
+      updateSyncBadgeUI('Local Browser Saved', false);
+      renderAll();
+      showToast('Google Sheet connection cleared.');
+      return;
+    }
+    if (!val.startsWith('https://script.google.com/')) {
+      showToast('Please paste a valid Google Apps Script Web App URL (https://script.google.com/...).');
+      return;
+    }
+    try { localStorage.setItem(SHEET_URL_KEY, val); } catch (e) {}
+    syncFromGoogleSheet(true);
+    renderAll();
+  }
+
+  function copyShareableCloudLink() {
+    const apiUrl = getGoogleSheetApiUrl();
+    if (!apiUrl) {
+      showToast('Connect your Google Sheet Web App URL first.');
+      return;
+    }
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareLink = `${baseUrl}?sheet=${encodeURIComponent(apiUrl)}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareLink).then(() => {
+        showToast('Live Team Link copied! Share this link so everyone sees the same Google Sheet data.');
+      });
+    } else {
+      prompt('Copy and share this live team link:', shareLink);
+    }
+  }
+
   function normalizeState(raw) {
     const base = createEmptyState();
     if (!raw || typeof raw !== 'object') return base;
@@ -933,31 +1000,13 @@
     try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
     try { window.name = 'NQ_STATE:' + serialized; } catch (e) {}
 
-    if (typeof window.pushCurrentStateToCloud === 'function') {
-      window.pushCurrentStateToCloud();
+    if (getGoogleSheetApiUrl()) {
+      pushToGoogleSheet();
     }
   }
 
-  window.applyExternalState = function(remoteRaw) {
-    appState = normalizeState(remoteRaw);
-    window.appState = appState;
-    const serialized = JSON.stringify(appState);
-    try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
-    try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
-    populateUserSwitcher();
-    populateFilterDropdowns();
-    renderAll();
-  };
-
   /* ============================================================================
      3. ROLE-BASED ACCESS CONTROL (RBAC) & SUPERVISION HELPERS
-     - Full Access: Chairperson, Deputy Chairperson, Technical Support
-     - Committee Member: Can view & edit up to 10 assigned units/clinics, and
-       supervises the Unit Champions assigned to those units
-     - Unit Champion: Can add & edit records for their assigned unit/clinic
-       under the supervision of the assigned Committee Member
-     - Leave Replacement: Inherits the absent Member's units during active dates
-     - View-Only Observer: Read-only across all units
      ============================================================================ */
   function todayISO() {
     const d = new Date();
@@ -988,7 +1037,6 @@
   }
 
   function getActiveUserContext() {
-    // 1. Leadership / Tech Support
     const lead = appState.leadership.find(l => l.id === activeUserId);
     if (lead) {
       return {
@@ -1004,7 +1052,6 @@
       };
     }
 
-    // 2. Committee Member
     const mem = appState.members.find(m => m.id === activeUserId);
     if (mem) {
       const mLabel = formatPersonName(mem, mem.slotLabel);
@@ -1021,7 +1068,6 @@
       };
     }
 
-    // 3. Unit Champion
     const champ = appState.unitChampions.find(c => c.id === activeUserId && c.enabled !== false);
     if (champ) {
       const supervisors = getSupervisingMembersForUnit(champ.unit);
@@ -1042,7 +1088,6 @@
       };
     }
 
-    // 4. Active Leave Replacement
     const del = appState.leaveDelegations.find(d => d.id === activeUserId && getLeaveStatus(d) === 'ACTIVE');
     if (del) {
       const origMem = appState.members.find(m => m.id === del.memberId);
@@ -1061,7 +1106,6 @@
       };
     }
 
-    // 5. View-Only Observer
     const viewer = appState.viewOnlyMembers.find(v => v.id === activeUserId && v.enabled !== false);
     if (viewer) {
       return {
@@ -1077,7 +1121,6 @@
       };
     }
 
-    // Fallback to Chairperson
     activeUserId = 'LEAD-CHAIR';
     return getActiveUserContext();
   }
@@ -1363,7 +1406,7 @@
       const cnt = countFor(t.id);
       const badgeHtml = cnt !== null
         ? `<span class="nav-count">${cnt}</span>`
-        : (t.id === 'governance' ? `<span class="nav-count">${appState.unitChampions.length} Champ</span>` : '');
+        : (t.id === 'governance' ? `<span class="nav-count">${getGoogleSheetApiUrl() ? 'Sheet Sync' : appState.unitChampions.length + ' Champ'}</span>` : '');
       html += `
         <button class="nav-btn ${activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
           <span>${t.label}</span>
@@ -1471,15 +1514,18 @@
     const el = document.getElementById('roleScopeBanner');
     if (!el) return;
     const ctx = getActiveUserContext();
+    const isSheetConnected = Boolean(getGoogleSheetApiUrl());
 
     if (ctx.type === 'FULL') {
       el.innerHTML = `
         <div class="scope-banner">
           <div>
             <strong>${esc(ctx.displayName)}</strong> — Full Committee Governance Access (${appState.units.length}/${MAX_HOSPITAL_UNITS} Units, 30 Members ≤10 Units, Unit Champions & Leave Delegations)
+            ${isSheetConnected ? `<span class="badge b-green" style="margin-left:8px;">Google Sheet Live Sync Active</span>` : `<span class="badge b-amber" style="margin-left:8px;">Local Browser Mode — Connect Free Google Sheet in Governance to Share Live Data</span>`}
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="switchTab('governance')">Manage Members, Champions & Units</button>
+            ${isSheetConnected ? `<button class="btn btn-green btn-sm" onclick="copyShareableCloudLink()">Copy Live Team Link</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="switchTab('governance')">Manage Members, Champions & Cloud Sync</button>
           </div>
         </div>`;
     } else if (ctx.type === 'MEMBER') {
@@ -1573,7 +1619,6 @@
 
     const hasAnyRecords = (polList.length + kpiList.length + qipList.length + rrList.length) > 0;
 
-    // Unit open item breakdown for chart
     const unitBars = units.map(u => ({
       unit: u,
       open: getUnitOpenActionCount(u)
@@ -1587,17 +1632,16 @@
           <div>
             <h2 style="font-size:17px; font-weight:800;">Nursing Quality Committee Tracking Workspace Ready</h2>
             <p style="font-size:13px; color:#e2e8f0; margin-top:4px;">
-              Configure your 30 Committee Members (up to 10 units/clinics each), assign Unit Champions, or load sample TOR records to test workflows.
+              Connect a free Google Sheet (no credit card required) for live team syncing, assign your 30 Committee Members & Unit Champions, or load sample TOR records.
             </p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            ${ctx.isFullAccess ? `<button class="btn btn-outline" onclick="switchTab('governance')">Setup Members, Champions & Units</button>` : ''}
+            ${ctx.isFullAccess ? `<button class="btn btn-outline" onclick="switchTab('governance')">Setup Free Google Sheet Sync & Roster</button>` : ''}
             <button class="btn" style="background:#fff; color:var(--navy-900);" onclick="loadSampleTorRecords()">Load Sample TOR Records</button>
           </div>
         </div>`;
     }
 
-    // Matrix rows
     let matrixRowsHtml = '';
     units.forEach(u => {
       const uChamp = getChampionForUnit(u);
@@ -2075,10 +2119,61 @@
     return '';
   }
 
-  /* --- GOVERNANCE, UNIT CHAMPIONS, 30 MEMBERS (<=10 UNITS) & LEAVE VIEW --- */
+  /* --- GOVERNANCE, CLOUD SYNC (FREE GOOGLE SHEETS), CHAMPIONS, 30 MEMBERS & LEAVE --- */
   function renderGovernanceView() {
     const ctx = getActiveUserContext();
     const canAdmin = ctx.isFullAccess;
+    const currentSheetUrl = getGoogleSheetApiUrl();
+
+    // 0. Free Google Sheets Live Cloud Sync Panel
+    const cloudSyncPanel = `
+      <div class="panel" style="border: 2px solid var(--green-600);">
+        <div class="panel-header" style="background: var(--green-50);">
+          <div>
+            <div class="panel-title" style="color: var(--green-700);">☁️ Free Live Team Sync via Google Sheets (100% Free — No Credit Card Required)</div>
+            <div class="panel-sub">Connect a regular Google Sheet in your Google Drive so every Unit Champion, Member & Leader shares the exact same live database automatically</div>
+          </div>
+          <span class="badge ${currentSheetUrl ? 'b-green' : 'b-amber'}">${currentSheetUrl ? 'CONNECTED & SYNCING' : 'NOT CONNECTED YET'}</span>
+        </div>
+        <div class="panel-body" style="font-size:13px; color:var(--slate-700);">
+          ${canAdmin ? `
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <input type="text" id="googleSheetUrlInput" class="control" value="${esc(currentSheetUrl)}" placeholder="Paste your Google Apps Script Web App URL here (https://script.google.com/macros/s/.../exec)" style="flex:1; min-width:300px;" />
+              <button class="btn btn-green" onclick="saveGoogleSheetConnection()">Save & Connect Sheet</button>
+              ${currentSheetUrl ? `<button class="btn btn-teal" onclick="copyShareableCloudLink()">Copy Live Team Link</button>` : ''}
+            </div>
+            <details style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:8px; padding:10px 14px;">
+              <summary style="font-weight:700; color:var(--navy-900); cursor:pointer;">Click here for 4-Step Free Google Sheet Setup Instructions (Takes 2 Minutes)</summary>
+              <ol style="margin:10px 0 8px 20px; line-height:1.6;">
+                <li>Open <strong>sheets.google.com</strong> with your normal Gmail account and create a <strong>Blank spreadsheet</strong> (name it <code>Nursing Quality Database</code>).</li>
+                <li>In the top menu, click <strong>Extensions → Apps Script</strong>. Delete any existing code and paste the script below:</li>
+              </ol>
+              <pre class="script-box">function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var val = sheet.getRange("A1").getValue();
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "ok",
+    payload: val ? JSON.parse(val) : null
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var body = JSON.parse(e.postData.contents);
+  if (body && body.payload) {
+    sheet.getRange("A1").setValue(JSON.stringify(body.payload));
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              <ol start="3" style="margin:8px 0 4px 20px; line-height:1.6;">
+                <li>Click <strong>Deploy → New deployment</strong> → click the gear icon next to <em>Select type</em> → choose <strong>Web app</strong> → set <em>Who has access</em> to <strong>Anyone</strong> → click <strong>Deploy</strong> (approve permissions if asked).</li>
+                <li>Copy the <strong>Web app URL</strong>, paste it in the green box above, click <strong>Save & Connect Sheet</strong>, and click <strong>Copy Live Team Link</strong> to share with your committee!</li>
+              </ol>
+            </details>
+          ` : `<p>Live cloud sync is managed by Committee Leadership / Technical Support.</p>`}
+        </div>
+      </div>`;
 
     // 1. Leadership Cards
     const leadCards = appState.leadership.map(l => `
@@ -2182,6 +2277,8 @@
     }).join('');
 
     return `
+      ${cloudSyncPanel}
+
       <!-- SECTION 1: 3 FULL-ACCESS POSITIONS -->
       <div class="panel">
         <div class="panel-header">
@@ -3101,7 +3198,6 @@
   }
 
   function loadSampleTorRecords() {
-    // Preserves existing leadership, members, and champions; only adds sample TOR data
     if (appState.policies.length === 0) {
       appState.policies.push(
         { id: uid('POL'), code: 'POL-001', unit: 'G.ICU / ICU', month: 'Dec', title: 'Central Line Care & Maintenance Bundle', docType: 'Policy', validityDate: '2026-10-15', status: 'Waiting Approval', followUpRequired: 'Yes', actionOwner: 'ICU Unit Champion', remarks: 'Submitted to Nursing Director' },
@@ -3142,16 +3238,19 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
   }
 
   /* ============================================================================
-     10. BOOT APPLICATION
+     10. BOOT APPLICATION & AUTO-SYNC WITH GOOGLE SHEET IF CONNECTED
      ============================================================================ */
   loadState();
   populateUserSwitcher();
   populateFilterDropdowns();
   renderAll();
+  if (getGoogleSheetApiUrl()) {
+    syncFromGoogleSheet(false);
+  }
 </script>
 </body>
 </html>
